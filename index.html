@@ -252,7 +252,11 @@
   .satir input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--yesil); }
   .alindi-yazi { text-decoration: line-through; color: var(--soluk); }
   .kaynak { font-size: 12px; color: var(--soluk); }
-  .sil { background: none; border: none; color: var(--soluk); font-size: 18px; cursor: pointer; }
+  .sil { background: none; border: none; color: var(--soluk); font-size: 18px; cursor: pointer; border-radius: 50%; width: 32px; height: 32px; line-height: 30px; padding: 0;
+    transition: color .15s, background .15s, transform .15s; }
+  /* Listeden silme ✕: sade dursun ama üstüne gelince kırmızılaşsın (pencere kapatma düğmesinden ayrı görünür) */
+  .sil:hover, .sil:focus-visible { color: #e53935; background: rgba(229,57,53,.12); transform: scale(1.12); outline: none; }
+  .sil:active { transform: scale(.92); }
   .bos { color: var(--soluk); text-align: center; padding: 8px; }
 
   .gunler { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
@@ -408,7 +412,15 @@
   .durum { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; }
   .durum.bekliyor { background: var(--az-zemin); color: var(--az-yazi); }
   .durum.onayli { background: var(--var-zemin); color: var(--var-yazi); }
-  .pencere .kapat { position: absolute; right: 14px; top: 10px; background: none; border: none; font-size: 22px; color: var(--soluk); cursor: pointer; }
+  /* Pencere kapatma ✕: kırmızı, kabartmalı; üstüne gelince parlayıp büyür, basınca içeri göçer */
+  .pencere .kapat { position: absolute; right: 12px; top: 10px; z-index: 3; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+    border: none; cursor: pointer; font-size: 22px; font-weight: 700; line-height: 34px; text-align: center; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #ff7b6b, #e53935 55%, #b71c1c);
+    box-shadow: 0 3px 0 #8e1515, 0 5px 10px rgba(183,28,28,.45), inset 0 1px 1px rgba(255,255,255,.45);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .pencere .kapat:hover, .pencere .kapat:focus-visible { transform: scale(1.15); filter: brightness(1.1); outline: none;
+    box-shadow: 0 3px 0 #8e1515, 0 0 0 5px rgba(229,57,53,.25), 0 0 18px 4px rgba(255,82,82,.65), inset 0 1px 1px rgba(255,255,255,.5); }
+  .pencere .kapat:active { transform: translateY(3px) scale(.95); box-shadow: 0 0 0 #8e1515, 0 2px 6px rgba(183,28,28,.4), inset 0 2px 3px rgba(0,0,0,.25); }
   .google-btn { width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--cizgi); background: var(--kutu); color: var(--yazi);
     font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .ayrac { text-align: center; color: var(--soluk); font-size: 13px; margin: 14px 0; }
@@ -1047,6 +1059,37 @@
   header.menulu nav button.aktif { background: #fff; color: var(--ana); font-weight: 600; }
   body.koyu header.menulu nav button.aktif { color: var(--ana-koyu); }
 
+
+  /* ================= ÜZERİNE GELME VE KLAVYE ODAĞI (bütün uygulama) =================
+     Basılabilen her şey fareyle üstüne gelince biraz parlar ve çerçevesi belirginleşir.
+     :where() ile yazıldı: kendine özel üstüne gelme görünümü olan düğmeler (✕ gibi) kendi görünümünü korur. */
+  :where(button, .btn, a.btn, [data-skt], [data-tarif-detay], summary, select, .getir-adet, label:has(> input[type=checkbox])) {
+    transition: filter .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease, color .18s ease; }
+  :where(button, .btn, a.btn, [data-skt], [data-tarif-detay], summary, select, .getir-adet):where(:not(:disabled):not(.kapat):not(.sil):not(.etiket-sil):not(.az-cip button)):hover {
+    filter: brightness(1.12) saturate(1.05);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ana) 70%, transparent), 0 4px 14px color-mix(in srgb, var(--ana) 30%, transparent);
+    border-color: var(--ana); }
+  :where(button, .btn, a.btn, [data-skt], [data-tarif-detay], summary, select, input, textarea):focus-visible {
+    outline: none; box-shadow: 0 0 0 2px var(--kart), 0 0 0 4px var(--ana), 0 0 14px color-mix(in srgb, var(--ana) 45%, transparent); }
+  :where(button, .btn, a.btn):where(:not(:disabled)):active { filter: brightness(.95); }
+  /* Mor üst şeritteki düğmeler (müzik, oynat, AA, gece, profil ve menüler): beyaz ışıltı */
+  header :where(button):where(:not(:disabled)):hover, header :where(button):focus-visible {
+    filter: brightness(1.15);
+    box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 16px rgba(255,255,255,.45); }
+  /* Ana menü sekmeleri: üstüne gelince çerçeve ve hafif renk */
+  nav button:not(.aktif):hover { background-color: color-mix(in srgb, var(--ana) 14%, var(--kart)); }
+  nav button.aktif:hover { filter: brightness(1.1); }
+  /* Tıklanabilir satırlar (tikli liste) */
+  .liste-satir:hover { background: color-mix(in srgb, var(--ana) 7%, transparent); border-radius: 10px; }
+
+  /* İpucu balonu */
+  #ipucuBalon { position: fixed; z-index: 9999; max-width: 260px; padding: 7px 11px; border-radius: 10px; pointer-events: none;
+    background: #2d2a3e; color: #fff; font: 500 13px/1.4 "Segoe UI", Arial, sans-serif; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.08);
+    opacity: 0; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; }
+  #ipucuBalon.alta { transform: translateY(-4px); }
+  #ipucuBalon.gorunur { opacity: 1; transform: none; }
+  body.koyu ~ #ipucuBalon, html:has(body.koyu) #ipucuBalon { background: #f4f2ff; color: #2d2a3e; }
+  header h1:focus-visible { outline: 2px solid rgba(255,255,255,.9); outline-offset: 4px; border-radius: 10px; }
 </style>
 
 <body>
@@ -4155,10 +4198,17 @@
   }
 
   // "Hadi bir alışveriş listesi yapalım" listesine ekler. Aynı ürün varsa sadece kaynağını not eder.
+  function nihaiAnahtari(x) { var u = notuAnla(x.metin || "")[0]; return normalIsim(x.anahtar || (u ? u.ad : x.metin)); }
   function nihaiyeEkle(metin, anahtar, kaynak) {
-    var norm = normalIsim(anahtar);
-    var var_olan = nihai.find(function (x) { return !x.alindi && normalIsim(x.anahtar) === norm; });
-    if (var_olan) { if (kaynak && var_olan.kaynaklar.indexOf(kaynak) < 0) var_olan.kaynaklar.push(kaynak); return false; }
+    var norm = normalIsim(anahtar), ad = (notuAnla(metin || "")[0] || {}).ad;
+    var adNorm = ad ? normalIsim(ad) : norm;
+    // Aynı ürün listede zaten varsa (tikli olsa bile) tekrar ekleme; tikliyse yeniden alınacak demektir, tikini kaldır
+    var var_olan = nihai.find(function (x) { var k = nihaiAnahtari(x); return k === norm || k === adNorm; });
+    if (var_olan) {
+      if (kaynak && var_olan.kaynaklar.indexOf(kaynak) < 0) var_olan.kaynaklar.push(kaynak);
+      var_olan.alindi = false;
+      return false;
+    }
     nihai.push({ metin: metin, anahtar: anahtar, kaynaklar: kaynak ? [kaynak] : [], alindi: false });
     hareketEkle("🛒", metin + " alışveriş listesine eklendi");
     return true;
@@ -4268,7 +4318,20 @@
       }).join("") + '</div>';
     }).join("");
   }
+  // Daha önce iki kez eklenmiş ürünleri tek satırda birleştirir (kaynakları birleşir)
+  function nihaiTekille() {
+    var gorulen = {}, degisti = false;
+    nihai = nihai.filter(function (x) {
+      var k = nihaiAnahtari(x), o = gorulen[k];
+      if (!o) { gorulen[k] = x; return true; }
+      (x.kaynaklar || []).forEach(function (c) { if (o.kaynaklar.indexOf(c) < 0) o.kaynaklar.push(c); });
+      o.alindi = o.alindi && x.alindi;
+      degisti = true; return false;
+    });
+    return degisti;
+  }
   function eksikListesiniGoster() {
+    if (nihaiTekille()) yaz("ma_nihai", nihai);
     var n = document.getElementById("nihaiListe");
     if (n) n.innerHTML = listeHtml(nihai, "nihai", "Listen henüz boş. Yukarıdaki seçeneklere dokun ya da nota yaz.");
     var m = document.getElementById("eksikListesi");
@@ -5947,6 +6010,120 @@
   kullaniciGoster();
   hepsiniKaydet();
   baglantiKontrolEt();
+
+  // =====================================================================
+  //  İPUCU BALONU: fareyle bir düğmenin üstüne gelince "buna basarsan ne olur" kısaca yazar.
+  //  Sadece fareli bilgisayarlarda çalışır (telefonda dokunma ile karışmasın).
+  // =====================================================================
+  var IPUCU_KURALLARI = [
+    ["header h1", "Buna basarsan ana sayfaya dönersin"],
+    ["#muzikBtn", "Müzik menüsü açılır, arka planda çalacak müziği seçebilirsin"],
+    ["#muzikCalBtn", "Arka plan müziğini başlatır ya da durdurur"],
+    ["#yaziBtn", "Yazı boyutu menüsü açılır, yazıları büyütebilirsin"],
+    [".tema-btn", "Gece ve gündüz görünümü arasında geçiş yapar"],
+    ["#kullaniciBtn", function () { return aktifKullanici() ? "Hesap menün açılır: ayarlar, geçmiş, kayıtlı listeler" : "Giriş yapma ya da üye olma penceresi açılır"; }],
+    ["nav [data-bolum=anasayfa]", "Ana sayfa açılır"],
+    ["nav [data-bolum=urunler]", "Ürünlerim açılır: dolabındakileri yazar, görürsün"],
+    ["nav [data-bolum=sofra]", "Sofra Planla açılır: sofranı adım adım planlarsın"],
+    ["nav [data-bolum=tarifler]", "Yemek tariflerin açılır"],
+    ["nav [data-bolum=alisveris]", "Alışveriş listelerin açılır"],
+    ["[data-manset-git=yaz]", "Buzdolabım'a gider, hemen yazmaya başlarsın"],
+    ["[data-manset-git=ses]", "Buzdolabım'a gider, orada Başla'ya basıp konuşabilirsin"],
+    ["[data-manset-git=fis]", "Buzdolabım'a gider, orada Fotoğraftan ekle'ye basabilirsin"],
+    ["[data-getir=menu]", "Menüdeki eksiklerin alışveriş listene eklenir"],
+    ["[data-getir=az]", "Ürünlerim'de az olanlar alışveriş listene eklenir"],
+    ["[data-getir=kg]", "Ürünlerim'de 1 kg'dan az kalanlar alışveriş listene eklenir"],
+    ["[data-getir=adet]", "Yanına yazdığın sayıdan az kalan ürünler alışveriş listene eklenir"],
+    ["#adetSiniri", "Kaç adetten az olanlar gelsin? Sayıyı buraya yaz"],
+    ["[data-temizle]", "Bu bölümü boşaltır. Yanlışlıkla olursa Geri al ile geri gelir"],
+    ["[data-geri-al]", "Son yaptığın değişikliği geri alır (bilgisayarda Ctrl+Z)"],
+    ["[data-yinele]", "Geri aldığını tekrar uygular (bilgisayarda Ctrl+Y)"],
+    ["[onclick*=alinanlariUrunlereEkle]", "Tik attığın ürünler Ürünlerim'e eklenir ve listeden çıkar"],
+    ["[onclick*=listeyiKopyala]", "Listeni kopyalar, istediğin yere yapıştırabilirsin"],
+    ["[onclick*=whatsappPaylas]", "Listeni WhatsApp'ta göndermek için WhatsApp açılır"],
+    ["[onclick*=listeyiTarihleKaydet]", "Listen bugünün tarihiyle kaydedilir, sonra yeniden kullanabilirsin"],
+    ["[onclick*=nihaiNotuEkle]", "Nota yazdıkların alışveriş listene eklenir"],
+    ["[onclick*=azNotuEkle]", "Yazdıkların Ürünlerim'de az olarak işaretlenir"],
+    ["[onclick*=listeyeElleEkle]", "Yazdıkların Menüdeki eksiklerim'e eklenir"],
+    [".listeye-aktar", "Bu bölümdeki ürünler yukarıdaki alışveriş listene eklenir"],
+    ["[data-n-hepsi]", "Listedeki bütün ürünlere tik atar ya da tikleri kaldırır (Ctrl+A)"],
+    ["[data-ses]", "Buna basıp konuş, söylediklerin bu deftere yazılır"],
+    ["[data-ses-bitir]", "Dinlemeyi bitirir"],
+    ["[data-urun-sil]", "Bu ürünü siler. Yanlışlıkla olursa Geri al ile geri gelir"],
+    ["[data-n-sil], [data-listeden-sil]", "Bu ürünü listeden siler"],
+    ["[data-az-kaldir]", "Az işaretini kaldırır"],
+    ["[data-skt]", "Ürünün penceresi açılır: miktarı ve son kullanma tarihi"],
+    ["[data-tarif-detay]", "Tarifin ayrıntısı açılır"],
+    [".kapat", "Pencereyi kapatır"],
+    ["[data-tavsiye]", "Bu ürün alışveriş listene eklenir"],
+    ["[data-tavsiye-yenile]", "Başka öneriler gösterir"],
+    ["[data-sofra-mod]", "Bu sofrayı seçersin, planlamaya devam edilir"],
+    ["[data-skt-seviye]", "Miktarı böyle işaretler"],
+    ["[data-skt-adim='-1']", "Miktarı azaltır"],
+    ["[data-skt-adim='1']", "Miktarı artırır"],
+    ["[data-gun]", "Bu günü alışveriş günü olarak işaretler ya da kaldırır"],
+    ["#tarifEkleBtn", "Kendi tarifini yazabileceğin pencere açılır"],
+    ["[data-eksik-ekle]", "Bu tarifin eksik malzemeleri Menüdeki eksiklerim'e eklenir"],
+    ["[data-menu]", "Bu tarifi menüne ekler ya da menüden çıkarır"]
+  ];
+  var IPUCU_ADAY = "button, a, [data-skt], [data-tarif-detay], [title], header h1, input[type=number], label:has(> [data-n-hepsi])";
+  function ipucuBul(el) {
+    if (el.dataset.ipucu) return el.dataset.ipucu;
+    for (var i = 0; i < IPUCU_KURALLARI.length; i++) {
+      var k = IPUCU_KURALLARI[i], hedef = el.matches(k[0]) ? el : el.querySelector && el.querySelector(k[0]);
+      if (hedef && (hedef === el || el.tagName === "LABEL")) { try { return typeof k[1] === "function" ? k[1]() : k[1]; } catch (e) { return ""; } }
+    }
+    return el.dataset.ipucuBaslik || el.getAttribute("title") || "";
+  }
+  (function ipucuKur() {
+    if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var balon = document.createElement("div");
+    balon.id = "ipucuBalon"; balon.setAttribute("role", "tooltip");
+    document.documentElement.appendChild(balon);
+    var aktif = null, zaman = null;
+    function gizle() {
+      clearTimeout(zaman); balon.classList.remove("gorunur");
+      if (aktif && aktif.dataset.ipucuBaslik !== undefined) { aktif.setAttribute("title", aktif.dataset.ipucuBaslik); delete aktif.dataset.ipucuBaslik; }
+      aktif = null;
+    }
+    function goster(el, yazi) {
+      balon.textContent = yazi;
+      balon.style.left = "0px"; balon.style.top = "0px";
+      balon.classList.add("gorunur");
+      var r = el.getBoundingClientRect(), b = balon.getBoundingClientRect();
+      var x = Math.max(8, Math.min(innerWidth - b.width - 8, r.left + r.width / 2 - b.width / 2));
+      var y = r.top - b.height - 10, alta = y < 8;
+      if (alta) y = r.bottom + 10;
+      balon.classList.toggle("alta", alta);
+      balon.style.left = x + "px"; balon.style.top = y + "px";
+    }
+    document.addEventListener("mouseover", function (e) {
+      var el = e.target.closest && e.target.closest(IPUCU_ADAY);
+      if (el === aktif) return;
+      gizle();
+      if (!el || el.disabled) return;
+      var yazi = ipucuBul(el);
+      if (!yazi) return;
+      aktif = el;
+      // Tarayıcının kendi küçük yazısı da çıkmasın diye title'ı geçici olarak sakla
+      if (el.hasAttribute("title")) { el.dataset.ipucuBaslik = el.getAttribute("title"); el.removeAttribute("title"); }
+      zaman = setTimeout(function () { if (aktif === el && document.contains(el)) goster(el, yazi); }, 450);
+    });
+    document.addEventListener("mouseout", function (e) {
+      if (aktif && (!e.relatedTarget || !aktif.contains(e.relatedTarget))) gizle();
+    });
+    ["mousedown", "scroll", "keydown", "blur"].forEach(function (t) { window.addEventListener(t, gizle, true); });
+  })();
+
+  // Logoya basınca ana sayfa
+  (function () {
+    var logo = document.querySelector("header h1"); if (!logo) return;
+    logo.style.cursor = "pointer"; logo.setAttribute("role", "link"); logo.tabIndex = 0;
+    logo.setAttribute("aria-label", "Mutfak Asistanı, ana sayfaya dön");
+    logo.addEventListener("click", function () { bolumAc("anasayfa"); });
+    logo.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bolumAc("anasayfa"); } });
+  })();
+
   // Yenileyince / geri tuşunda adresteki sayfayı aç
   function hashtenBolumAc() {
     var id = (location.hash || "").slice(1);
