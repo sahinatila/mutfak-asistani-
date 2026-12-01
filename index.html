@@ -3201,11 +3201,17 @@
         foto.okunuyor = false;
         if (!s.ok) {
           fotoGoster();
-          mesaj(s.j.hata === "cok_fazla_istek" ? "Çok sık denedin, bir dakika sonra tekrar dene." : "Liste okunamadı. İnternetini kontrol edip tekrar dener misin?");
+          var neden = { cok_fazla_istek: "Çok sık denedin, bir dakika sonra tekrar dene.", resim_cok_buyuk: "Fotoğraf çok büyük, daha yakından tek parça çekip tekrar dene.",
+            izinsiz_kaynak: "Fotoğraftan okuma sadece uygulamanın kendi adresinde çalışır.", anahtar_yok: "Yapay zekâ henüz bağlanmamış (sunucuda anahtar eksik).", sunucu_ayari: "Yapay zekâ anahtarı geçersiz ya da kredisi bitmiş.", yogunluk: "Yapay zekâ şu an çok yoğun, birazdan tekrar dene." }[s.j.hata];
+          mesaj(neden || ("Liste okunamadı. İnternetini kontrol edip tekrar dener misin?" + (s.j.hata ? " (" + s.j.hata + ")" : "")));
           return;
         }
         var urunler = (s.j.urunler || []).filter(function (u) { return u && u.ad; });
-        if (!urunler.length) { fotoGoster(); mesaj("Bu fotoğrafta ürün bulamadım. Daha yakından ve net çekip tekrar dene."); return; }
+        if (!urunler.length) {
+          fotoGoster();
+          mesaj("Bu fotoğrafta ürün bulamadım" + (s.j.belge && s.j.belge !== "okunamadı" ? " (" + s.j.belge + ")" : "") + ". Fişi düz bir yere koyup, ekranı dolduracak kadar yakından ve ışıklı bir yerde tekrar çek. Hakkından düşmedi.");
+          return;
+        }
         fotoHakDus(); // hak sadece başarılı okumada düşer
         foto.resimler = []; // okundu, artık tutmuyoruz
         foto.belge = s.j.belge || "";
