@@ -68,6 +68,27 @@
   .kart h3 { margin: 0 0 4px; font-size: 18px; }
   .aciklama { color: var(--soluk); font-size: 13px; margin: 0 0 10px; }
   .ipucu { background: var(--kart); border-left: 4px solid var(--ana); padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
+  /* Ürünlerim manşeti */
+  .manset { position: relative; overflow: hidden; background: linear-gradient(135deg, #6c5ce7 0%, #8e6cf0 45%, #00b894 100%); color: #fff; border-radius: 18px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(108,92,231,.35); }
+  .manset::after { content: "🥕🍅🧀🥚"; position: absolute; right: 14px; top: 10px; font-size: 22px; opacity: .25; letter-spacing: 4px; pointer-events: none; }
+  .manset-baslik { font-size: 30px; font-weight: 800; line-height: 1.15; text-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .manset-alt { font-size: 16px; margin: 6px 0 14px; opacity: .95; }
+  .manset-yollar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .manset-yol { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+  .manset-yol b { font-size: 16px; }
+  .manset-ikon { font-size: 28px; line-height: 1; margin-bottom: 4px; }
+  .manset-ornek { margin-top: 14px; background: #fffbe6; color: #5a4a00; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; border-left: 5px solid #ffc107; }
+  .manset-ipucu { margin-top: 10px; font-size: 15px; font-weight: 600; }
+  .manset-son { margin-top: 12px; display: inline-block; background: #fff; color: #5641d8; font-weight: 800; font-size: 17px; padding: 8px 16px; border-radius: 999px; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+  @media (max-width: 600px) {
+    .manset { padding: 16px; border-radius: 16px; }
+    .manset::after { display: none; }
+    .manset-baslik { font-size: 24px; }
+    .manset-alt { font-size: 15px; }
+    .manset-yollar { grid-template-columns: 1fr; gap: 8px; }
+    .manset-yol { display: grid; grid-template-columns: 38px 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; }
+    .manset-yol .manset-ikon { grid-row: span 2; margin: 0; font-size: 26px; text-align: center; }
+  }
 
   textarea, input[type=text], input[type=number], input[type=search], input[type=tel], input[type=email], input[type=password] {
     width: 100%; padding: 12px; font-size: 15px; border: 2px solid var(--cizgi); border-radius: 10px;
@@ -1463,9 +1484,18 @@
 
   <!-- ===================== ÜRÜNLERİM ===================== -->
   <section id="urunler" class="bolum">
-    <div class="ipucu">✍️ Form yok! Not defterine yazar gibi yaz, araya virgül koy yeter.
-      <br><small>Örnek: <i>yarım kilo kıyma, 5 büyük boy patates, az süt, 10 yumurta, 1 kg yoğurt</i></small>
-      <br><small>📅 Bir ürüne dokun: son kullanma tarihini gör, değiştir ya da "açıldı" diye işaretle.</small></div>
+    <div class="manset">
+      <div class="manset-baslik">🍳 Form yok, dert yok!</div>
+      <div class="manset-alt">Mutfak Asistanında uğraştırıcı form doldurmak yok. Ürünlerini sana en kolay gelen yoldan ekle:</div>
+      <div class="manset-yollar">
+        <div class="manset-yol"><span class="manset-ikon">📝</span><b>Not defterine yaz</b><span>Aralarına virgül koy, gerisini bize bırak.</span></div>
+        <div class="manset-yol"><span class="manset-ikon">🎤</span><b>Sesli söyle</b><span>"Başla"ya bas, dolabını sayar gibi anlat.</span></div>
+        <div class="manset-yol"><span class="manset-ikon">🧾</span><b>Fişini aktar</b><span>Alışveriş fişinin fotoğrafını çek, ürünler kendiliğinden gelsin.</span></div>
+      </div>
+      <div class="manset-ornek">🛒 <b>Örnek:</b> <i>yarım kilo kıyma, 5 büyük boy patates, az süt, 10 yumurta, 1 kg yoğurt</i></div>
+      <div class="manset-ipucu">👆 Bir ürüne dokun: ayrıntısını gör, değiştir ya da sil.</div>
+      <div class="manset-son">✅ Artık hazırsın. Hadi başla! 🚀</div>
+    </div>
     <h2 class="buyuk">Ürünlerim</h2>
     <div id="sktKartiUrunler"></div>
     <div id="yiyecekAlanlari"></div>

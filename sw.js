@@ -4,7 +4,7 @@
 //  Dosyaları güncellediğinde aşağıdaki SURUM numarasını 1 artır
 //  (ör. "v1" → "v2"), yoksa telefonlar eski hali göstermeye devam eder.
 // =====================================================================
-var SURUM = "mutfak-v85";
+var SURUM = "mutfak-v86";
 var DOSYALAR = [
   "./",
   "./index.html",
