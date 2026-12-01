@@ -12,7 +12,7 @@
 var MIKTAR_KELIMELERI = [
   "bir", "bi", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "yirmi", "otuz",
   "kırk", "elli", "yüz", "yarım", "buçuk", "çeyrek", "birkaç", "az", "biraz", "azıcık", "çok", "bol",
-  "bolca", "tam", "kilo", "kg", "kilogram", "gr", "g", "gram", "litre", "lt", "l", "ml", "paket", "pk",
+  "bolca", "yeterli", "yeterince", "tam", "kilo", "kg", "kilogram", "gr", "g", "gram", "litre", "lt", "l", "ml", "paket", "pk",
   "adet", "tane", "tabak", "kase", "şişe", "kavanoz", "kutu", "poşet", "demet", "bağ", "diş", "dilim",
   "avuç", "bardak", "kaşık", "büyük", "küçük", "orta", "boy", "kalıp", "parça", "porsiyon", "torba",
   "tutam", "kangal", "baş", "dal", "file", "koli", "teneke", "bidon", "sap",
@@ -94,8 +94,65 @@ function miktarMi(t) {
 }
 
 // ---------------------------------------------------------------------
+// ÖLÇÜ BİRLİĞİ: uygulamanın her yerinde aynı yazım
+//   "yarım kilo kıyma" → "yarım kg kıyma", "2kilo un" → "2 kg un", "bir kilo" → "1 kg"
+//   "6 domates" → "6 adet domates", "6 tane yumurta" → "6 adet yumurta", "domates 6" → "domates 6 adet"
+var SAYI_SOZ = { "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9,
+  "on": 10, "yirmi": 20, "otuz": 30, "kırk": 40, "elli": 50 };
+var BIRIM_SET = new Set(["kg", "g", "gr", "gram", "litre", "lt", "l", "ml", "cl", "paket", "pk", "adet", "tabak", "kase",
+  "şişe", "kavanoz", "kutu", "poşet", "demet", "bağ", "diş", "dilim", "avuç", "bardak", "kaşık", "kalıp", "parça", "porsiyon",
+  "torba", "tutam", "kangal", "baş", "dal", "file", "koli", "teneke", "bidon", "sap", "fincan", "yaprak", "rulo", "çift",
+  "düzine", "kasa", "çuval", "damla", "tüp", "kepçe", "tabaka", "top"]);
+function _sayiMi(w) { return /^\d+([.,]\d+)?(-\d+([.,]\d+)?)?$/.test(w) || SAYI_SOZ[w] !== undefined; }
+function kiloDuzelt(ham) {
+  if (!ham) return ham;
+  return String(ham)
+    .replace(/(\d)\s*(kilogram|kilo|kg)(?=$|[\s,.;:)!?'’])/gi, "$1 kg")
+    .replace(/(^|[\s(])(kilogram|kilo)(?=$|[\s,.;:)!?'’])/gi, "$1kg")
+    .replace(/(^|[\s(])(bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)(\s+)kg(?=$|[\s,.;:)!?'’])/gi, function (m, on, sayi, bosluk) {
+      return on + SAYI_SOZ[kucult(sayi)] + bosluk + "kg";
+    })
+    .replace(/(^|[\s(])(\d+)\s+buçuk\s+kg(?=$|[\s,.;:)!?'’])/gi, "$1$2,5 kg");
+}
+function birimDuzelt(ham) {
+  if (!ham) return ham;
+  var s = kiloDuzelt(String(ham).trim());
+  if (/[()]/.test(s)) return s;
+  var t = s.split(/\s+/).filter(Boolean), lw = t.map(kucult), n = t.length;
+  if (n < 2) return s;
+  // "tane" = "adet"
+  lw.forEach(function (w, i) { if (w === "tane") { t[i] = "adet"; lw[i] = "adet"; } });
+  // Baştaki ve sondaki miktar kelimelerini bul (satiriAnla ile aynı kural)
+  var bas = [], i = 0, j = n;
+  while (i < j - 1) {
+    if (lw[i] === "diş" && /^(macun|fırça|ip|beyaz|protez|bakım)/.test(lw[i + 1])) break;
+    if (miktarMi(lw[i])) { bas.push(i); i++; }
+    else if (OLCU_ILK.has(lw[i]) && OLCU_IKINCI.has(lw[i + 1]) && i + 2 < j) { bas.push(i, i + 1); i += 2; }
+    else break;
+  }
+  var son = [];
+  while (j - 1 > i) {
+    if (miktarMi(lw[j - 1])) { son.unshift(j - 1); j--; }
+    else if (j - 2 > i && OLCU_ILK.has(lw[j - 2]) && OLCU_IKINCI.has(lw[j - 1])) { son.unshift(j - 2, j - 1); j -= 2; }
+    else break;
+  }
+  var ekle = [];   // "adet" eklenecek yerler
+  [bas, son].forEach(function (k) {
+    if (!k.length) return;
+    var birimVar = k.some(function (x) { return BIRIM_SET.has(lw[x]) || OLCU_IKINCI.has(lw[x]); });
+    var ilkSayi = k.find(function (x) { return _sayiMi(lw[x]); });
+    if (birimVar || ilkSayi === undefined) return;
+    if (SAYI_SOZ[lw[ilkSayi]] !== undefined) t[ilkSayi] = String(SAYI_SOZ[lw[ilkSayi]]);
+    ekle.push(ilkSayi);
+  });
+  ekle.sort(function (a, b) { return b - a; }).forEach(function (x) { t.splice(x + 1, 0, "adet"); });
+  return t.join(" ");
+}
+
+// ---------------------------------------------------------------------
 // Tek bir satırı anlar: "5 adet büyük boy patates" → { ad: "patates", miktar: "5 adet büyük boy" }
 function satiriAnla(ham) {
+  ham = birimDuzelt(ham);
   var metin = kucult(ham);
   var parantez = (metin.match(/\(([^)]*)\)/) || [])[1] || "";
   metin = metin.replace(/\([^)]*\)/g, " ").replace(/[.!?:"]+/g, " ");
@@ -173,7 +230,7 @@ function temelMi(bilgi) {
 // Tarifteki bir satırı hazırlar: "1 tatlı kaşığı biber salçası|biber salçası/salça"
 function tarifSatiri(satir) {
   var parca = satir.split("|");
-  var gosterim = parca[0].trim();
+  var gosterim = kiloDuzelt(parca[0].trim());
   var anahtarlar = parca[1]
     ? parca[1].split("/").map(function (s) { return s.trim(); })
     : [satiriAnla(gosterim).ad];
@@ -189,5 +246,5 @@ function tarifSatiri(satir) {
 // Node.js ile test edebilmek için (tarayıcıda bu satır bir şey yapmaz)
 if (typeof module !== "undefined") {
   module.exports = { satiriAnla: satiriAnla, notuAnla: notuAnla, isimBilgisi: isimBilgisi,
-    eslesir: eslesir, tarifSatiri: tarifSatiri, normalIsim: normalIsim };
+    eslesir: eslesir, tarifSatiri: tarifSatiri, normalIsim: normalIsim, birimDuzelt: birimDuzelt, kiloDuzelt: kiloDuzelt };
 }

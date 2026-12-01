@@ -76,6 +76,10 @@
   .manset-yollar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .manset-yol { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
   .manset-yol b { font-size: 16px; }
+  button.manset-yol { font: inherit; font-size: 13.5px; color: inherit; text-align: left; cursor: pointer; position: relative; transition: transform .15s, background .15s; }
+  button.manset-yol::after { content: "›"; position: absolute; top: 6px; right: 12px; font-size: 22px; opacity: .7; }
+  button.manset-yol:hover { background: rgba(255,255,255,.26); transform: translateY(-2px); }
+  button.manset-yol:active { transform: scale(.98); }
   .manset-ikon { font-size: 28px; line-height: 1; margin-bottom: 4px; }
   .manset-ornek { margin-top: 14px; background: #fffbe6; color: #5a4a00; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; border-left: 5px solid #ffc107; }
   .manset-ipucu { margin-top: 10px; font-size: 15px; font-weight: 600; }
@@ -679,6 +683,42 @@
   .kiler .raf, .kiler-cekmece .raf { border-bottom: 9px solid var(--ahsap-raf); }
   .kiler-cekmece { margin-bottom: 18px; }
   .kiler-cekmece .cekmece-icerik { background: var(--kiler-ic); }
+
+  /* ---------- 3) ALIŞVERİŞ LİSTELERİM ---------- */
+  .getir-secenekler { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 8px; }
+  .getir { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--cizgi); background: var(--temel-zemin); color: var(--yazi);
+    border-radius: 18px; padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .getir:hover { border-color: var(--ana); }
+  .getir:active { transform: scale(.97); }
+  .getir-adet { padding: 3px 4px 3px 4px; cursor: default; }
+  .getir-adet input[type=number] { width: 54px; padding: 4px 6px; font-size: 14px; text-align: center; margin: 0; border-radius: 14px; }
+  .getir-adet button { font: inherit; font-weight: 600; background: none; border: none; color: inherit; cursor: pointer; padding: 4px 8px 4px 2px; }
+  .listeye-aktar { margin: 4px 0 8px; }
+  .not-satiri { display: flex; gap: 8px; align-items: stretch; margin: 6px 0 4px; }
+  .not-satiri textarea { flex: 1; min-height: 46px; margin: 0; }
+  .not-satiri .btn { align-self: stretch; }
+  .liste-grup { padding: 4px 0; }
+  .liste-grup + .liste-grup { border-top: 1px dashed var(--cizgi); }
+  .liste-satir { display: flex; align-items: center; gap: 10px; padding: 7px 4px; }
+  .liste-satir input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ana); cursor: pointer; }
+  .liste-satir .ls-ad { flex: 1; min-width: 0; font-size: 15px; }
+  .liste-satir .ls-ad small { display: block; color: var(--soluk); font-size: 11.5px; }
+  .liste-satir.alindi .ls-ad b { text-decoration: line-through; opacity: .55; }
+  .liste-satir .ls-rozet { font-size: 11px; color: var(--var-yazi); background: var(--var-zemin); border-radius: 10px; padding: 1px 7px; white-space: nowrap; }
+  .liste-satir .sil { flex: none; }
+  .liste-bos { color: var(--soluk); text-align: center; font-size: 14px; padding: 12px 6px; margin: 0; }
+  .liste-dugmeleri { display: flex; gap: 6px; margin: 10px 0 2px; }
+  .liste-dugmeleri .btn { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 12.5px; line-height: 1.3; font-weight: 600; text-align: center; }
+  .liste-dugmeleri .ld-ikon { display: block; font-size: 15px; line-height: 1.2; margin-bottom: 2px; }
+  .liste-dugmeleri .kisa { display: none; }
+  .kucuk-arac { margin: 6px 0 2px; gap: 6px; }
+  .kucuk-arac .btn, .dolap-not .arac [data-temizle], .dolap-not .arac [data-geri-al] { padding: 7px 11px; font-size: 13px; }
+  [data-geri-al]:disabled { opacity: .45; cursor: default; }
+  @media (max-width: 480px) { .liste-dugmeleri { gap: 3px; } .liste-dugmeleri .btn { font-size: 10.5px; padding: 8px 1px; border-radius: 10px; letter-spacing: -.2px; }
+    .liste-dugmeleri .uzun { display: none; } .liste-dugmeleri .kisa { display: inline; } }
+  .az-cip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 11px; }
+  .az-cip small { opacity: .75; }
+  .az-cip button { border: none; background: rgba(0,0,0,.12); color: inherit; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; }
 
   /* ---------- 3) ALIŞVERİŞ LİSTESİ: MARKET RAFI ---------- */
   .market { background: var(--market-arka); border-radius: 14px; padding: 10px 10px 4px; margin: 8px 0 6px;
@@ -1488,15 +1528,14 @@
       <div class="manset-baslik">🍳 Form yok, dert yok!</div>
       <div class="manset-alt">Mutfak Asistanında uğraştırıcı form doldurmak yok. Ürünlerini sana en kolay gelen yoldan ekle:</div>
       <div class="manset-yollar">
-        <div class="manset-yol"><span class="manset-ikon">📝</span><b>Not defterine yaz</b><span>Aralarına virgül koy, gerisini bize bırak.</span></div>
-        <div class="manset-yol"><span class="manset-ikon">🎤</span><b>Sesli söyle</b><span>"Başla"ya bas, dolabını sayar gibi anlat.</span></div>
-        <div class="manset-yol"><span class="manset-ikon">🧾</span><b>Fişini aktar</b><span>Alışveriş fişinin fotoğrafını çek, ürünler kendiliğinden gelsin.</span></div>
+        <button type="button" class="manset-yol" data-manset-git="yaz"><span class="manset-ikon">📝</span><b>Not defterine yaz</b><span>Aralarına virgül koy, gerisini bize bırak.</span></button>
+        <button type="button" class="manset-yol" data-manset-git="ses"><span class="manset-ikon">🎤</span><b>Sesli söyle</b><span>"Başla"ya bas, dolabını sayar gibi anlat.</span></button>
+        <button type="button" class="manset-yol" data-manset-git="fis"><span class="manset-ikon">🧾</span><b>Fişini aktar</b><span>Alışveriş fişinin fotoğrafını çek, ürünler kendiliğinden gelsin.</span></button>
       </div>
       <div class="manset-ornek">🛒 <b>Örnek:</b> <i>yarım kilo kıyma, 5 büyük boy patates, az süt, 10 yumurta, 1 kg yoğurt</i></div>
       <div class="manset-ipucu">👆 Bir ürüne dokun: ayrıntısını gör, değiştir ya da sil.</div>
       <div class="manset-son">✅ Artık hazırsın. Hadi başla! 🚀</div>
     </div>
-    <h2 class="buyuk">Ürünlerim</h2>
     <div id="sktKartiUrunler"></div>
     <div id="yiyecekAlanlari"></div>
     <h2 class="buyuk">Ekipmanlarım</h2>
@@ -1513,7 +1552,6 @@
 
   <!-- ===================== SOFRA PLANLA ===================== -->
   <section id="sofra" class="bolum">
-    <h2 class="buyuk">🍽️ Sofra Planla</h2>
     <p class="aciklama" style="margin:0 4px 6px">Asistanınız yanınızda. Adım adım planlayalım.</p>
     <div id="sofraIcerik"></div>
   </section>
@@ -1585,8 +1623,7 @@
       </svg>
     </div>
         <div id="sktKartiTarifler"></div>
-    <div class="tarif-ust" style="align-items:center">
-      <h2 class="buyuk">Yemek Tariflerim</h2>
+    <div class="tarif-ust" style="align-items:center;justify-content:flex-end;margin-top:12px">
       <button class="btn" id="tarifEkleBtn">＋ Tarif ekle</button>
     </div>
     <div class="ipucu" id="tarifOzet"></div>
@@ -1602,33 +1639,54 @@
 
   <!-- ===================== ALIŞVERİŞ LİSTELERİM ===================== -->
   <section id="alisveris" class="bolum">
-    <h2 class="buyuk">Alışveriş Listelerim</h2>
     <div id="bugunBildirim"></div>
 
     <div class="kart">
-      <h3>⚠️ Az Olan Ürünlerim</h3>
-      <p class="aciklama">Ürünlerim'de "az" diye yazdıkların burada. Tek tuşla alışveriş listene ekle ya da tek tek dokun.</p>
-      <div id="azOlanListesi"></div>
-      <div class="arac" id="azOlanArac">
-        <button class="btn" onclick="azOlanlariListeyeEkle()">🛒 Hepsini alışveriş listeme ekle</button>
+      <h3>📝 Hadi bir alışveriş listesi yapalım</h3>
+      <p class="aciklama">Seçeneklere dokun, ürünlerin gelsin. Aklına geleni de nota gelişigüzel yaz; hepsi aşağıda düzenli bir listeye dönüşür.</p>
+      <div class="getir-secenekler">
+        <button class="getir" data-getir="menu">🧾 Menüdeki eksiklerimi getir</button>
+        <button class="getir" data-getir="az">⚠️ Az olan ürünlerimi getir</button>
+        <button class="getir" data-getir="kg">⚖️ 1 kg'dan az olan ürünleri getir</button>
+        <span class="getir getir-adet"><input type="number" id="adetSiniri" min="1" max="99" value="3" inputmode="numeric" aria-label="Adet"><button data-getir="adet">adetten az olan ürünleri getir</button></span>
+      </div>
+      <div class="not-satiri">
+        <textarea id="nihaiNot" rows="2" placeholder="Ör. 2 kilo domates, ekmek, 6 yumurta, deterjan"></textarea>
+        <button class="btn" onclick="nihaiNotuEkle()">Ekle</button>
+      </div>
+      <div id="nihaiListe"></div>
+      <div class="liste-dugmeleri">
+        <button class="btn yesil" onclick="alinanlariUrunlereEkle('nihai')"><span class="ld-ikon">✓</span><span class="uzun">Alınanları<br>ürünlerime ekle</span><span class="kisa">Alındı</span></button>
+        <button class="btn ikincil" onclick="listeyiKopyala('nihai')"><span class="ld-ikon">📋</span>Kopyala</button>
+        <button class="btn ikincil" onclick="whatsappPaylas('nihai')"><span class="ld-ikon">💬</span><span class="uzun">WhatsApp'ta<br>paylaş</span><span class="kisa">WhatsApp</span></button>
+        <button class="btn ikincil" onclick="listeyiTarihleKaydet('nihai')"><span class="ld-ikon">📌</span><span class="uzun">Listeyi<br>tarihle kaydet</span><span class="kisa">Kaydet</span></button>
+        <button class="btn ikincil" data-temizle="nihai"><span class="ld-ikon">🗑️</span>Temizle</button>
+        <button class="btn ikincil" data-geri-al="nihai" disabled><span class="ld-ikon">↩️</span>Geri al</button>
       </div>
     </div>
 
     <div class="kart">
-      <h3>🧾 Menüdeki Eksiklerim</h3>
-      <p class="aciklama">Tariflerden eklediğin eksikler burada. Aldıklarını işaretle, sonra tek tuşla ürünlerine ekle.</p>
-      <div class="arac">
-        <input type="text" id="listeyeElleKutu" placeholder="Listeye kendin ekle (ör. 2 paket makarna)" style="flex:1">
+      <h3>⚠️ Az olan ürünlerim</h3>
+      <p class="aciklama">Buraya yazdığın ürün, Ürünlerim'de kendiliğinden "az" olarak işaretlenir. ✕ ile silersen "az" işareti kalkar.</p>
+      <button class="getir listeye-aktar" onclick="azOlanlariNihaiyeEkle()">🛒 Buradaki ürünleri alışveriş listesine ekle</button>
+      <div class="not-satiri">
+        <textarea id="azNot" rows="2" placeholder="Azalanları yaz (ör. süt, yumurta, deterjan)"></textarea>
+        <button class="btn" onclick="azNotuEkle()">Ekle</button>
+      </div>
+      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="az">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="az" disabled>↩️ Geri al</button></div>
+      <div id="azOlanListesi"></div>
+    </div>
+
+    <div class="kart">
+      <h3>🧾 Menüdeki eksiklerim</h3>
+      <p class="aciklama">Tariflerden ve menünden gelen eksikler burada toplanır. Kendin de ekleyebilirsin.</p>
+      <button class="getir listeye-aktar" data-getir="menu">🛒 Buradaki ürünleri alışveriş listesine ekle</button>
+      <div class="not-satiri">
+        <textarea id="listeyeElleKutu" rows="2" placeholder="Kendin ekle (ör. 2 paket makarna)"></textarea>
         <button class="btn" onclick="listeyeElleEkle()">Ekle</button>
       </div>
+      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="liste">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="liste" disabled>↩️ Geri al</button></div>
       <div id="eksikListesi"></div>
-      <div class="arac">
-        <button class="btn yesil" onclick="alinanlariUrunlereEkle()">✓ Alınanları ürünlerime ekle</button>
-        <button class="btn ikincil" onclick="listeyiKopyala()">📋 Kopyala</button>
-        <button class="btn ikincil" onclick="whatsappPaylas()">💬 WhatsApp'ta paylaş</button>
-        <button class="btn ikincil" onclick="listeyiTarihleKaydet()">📌 Listeyi tarihle kaydet</button>
-        <button class="btn ikincil" onclick="listeyiTemizle()">🗑️ Temizle</button>
-      </div>
     </div>
 
     <div class="kart">
@@ -1636,6 +1694,7 @@
       <p class="aciklama">Alışverişe gideceğin günleri seç, alacaklarını not al. O gün gelince sana hatırlatırız.</p>
       <div class="gunler" id="gunSecimi"></div>
       <textarea id="hatirlatmaNotu" placeholder="Ör. cumartesi pazara gidince: maydanoz, limon, mevsim meyvesi, deterjan"></textarea>
+      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="hatirlatma">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="hatirlatma" disabled>↩️ Geri al</button></div>
     </div>
 
     <div class="kart">
@@ -2249,7 +2308,7 @@
   //  2) VERİLER: tarayıcıya kaydedilir, sayfa kapansa da kalır
   // =====================================================================
   // Misafirin yaptıkları sadece bu oturumda tutulur (uygulama kapanınca silinir); üyeninkiler kalıcıdır.
-  var MISAFIR_ANAHTARLARI = ["ma_notlar", "ma_liste", "ma_hatirlatma", "ma_menu", "ma_sofra", "ma_mektuplar", "ma_skt", "ma_plan", "ma_pisirme"];
+  var MISAFIR_ANAHTARLARI = ["ma_notlar", "ma_liste", "ma_nihai", "ma_hatirlatma", "ma_menu", "ma_sofra", "ma_mektuplar", "ma_skt", "ma_plan", "ma_pisirme"];
   function misafirMi() {
     try { return !JSON.parse(localStorage.getItem("ma_kullanici") || "null"); } catch (e) { return true; }
   }
@@ -2289,9 +2348,11 @@
   var notlar = oku("ma_notlar", {});          // { buzdolabi: "...", kiler: "...", ... }
   // Kısa süre ayrı duran "İçeceklerim" defteri artık Buzdolabım'ın içinde
   if (notlar.icecekler) { notlar.buzdolabi = [notlar.buzdolabi, notlar.icecekler].filter(Boolean).join(", "); delete notlar.icecekler; yaz("ma_notlar", notlar); }
-  var liste = oku("ma_liste", []);            // [{ metin, anahtar, kaynaklar: [], alindi }]
+  var liste = oku("ma_liste", []);            // Menüdeki eksiklerim: [{ metin, anahtar, kaynaklar: [], alindi }]
+  var nihai = oku("ma_nihai", []);            // "Hadi bir alışveriş listesi yapalım": asıl alışveriş listesi (aynı yapı)
   var hatirlatma = oku("ma_hatirlatma", { not: "", gunler: [] });
   var menu = oku("ma_menu", []);              // seçilen tariflerin adları
+  sonParcalar = geriAlParcalari();            // Geri al için başlangıç hali
 
   // Önceki sürümden kalan veriler varsa yeni sisteme taşı
   (function eskiVerileriTasi() {
@@ -2309,8 +2370,113 @@
     localStorage.removeItem("dolap");
   })();
 
+  // =====================================================================
+  //  GERİ AL: bu oturumda yapılan her ekleme/silme adım adım geri alınabilir.
+  //  Her kayıtta neyin değiştiği (hangi defter / liste) eski haliyle yığına konur.
+  //  Yığın oturumda tutulur (sessionStorage): uygulama kapanınca sıfırlanır.
+  // =====================================================================
+  function geriAlParcalari() {
+    var p = {};
+    Object.keys(notlar).concat(TUM_ALANLAR.map(function (a) { return a.id; })).forEach(function (k) { p["not:" + k] = notlar[k] || ""; });
+    p.liste = JSON.stringify(liste); p.nihai = JSON.stringify(nihai); p.hatirlatma = JSON.stringify(hatirlatma);
+    return p;
+  }
+  var geriAlYigini = (function () { try { return JSON.parse(sessionStorage.getItem("ma_geri_al") || "[]"); } catch (e) { return []; } })();
+  var sonParcalar = null, geriAliniyor = false, yaziKaydi = false;
+  function geriAlKaydet() {
+    var yeni = geriAlParcalari();
+    if (!sonParcalar) { sonParcalar = yeni; return; }
+    if (!geriAliniyor) {
+      var simdi = Date.now(), grup = simdi;
+      Object.keys(yeni).forEach(function (k) {
+        var eski = sonParcalar[k] === undefined ? (k.indexOf("not:") === 0 ? "" : null) : sonParcalar[k];
+        if (eski === yeni[k] || eski === null) return;
+        // Yazarken her harf ayrı adım olmasın: aynı yere 2 sn içindeki değişiklikler tek adım sayılır
+        var son = geriAlYigini[geriAlYigini.length - 1];
+        if (yaziKaydi && son && son.k === k && son.yazi && simdi - son.t < 2000) { son.t = simdi; return; }
+        geriAlYigini.push({ k: k, v: eski, t: simdi, g: grup, yazi: yaziKaydi });
+      });
+      if (geriAlYigini.length > 300) geriAlYigini.splice(0, geriAlYigini.length - 300);
+      try { sessionStorage.setItem("ma_geri_al", JSON.stringify(geriAlYigini)); } catch (e) {}
+    }
+    sonParcalar = yeni; yaziKaydi = false;
+    geriAlDugmeleriniGuncelle();
+  }
+  // Bir bölümün anahtarları: ör. "not:buzdolabi", "nihai", "az" (az işaretleri tüm yiyecek/temizlik defterlerinde)
+  function bolumAnahtarlari(bolum) {
+    if (bolum === "az") return AZ_ALANLARI.map(function (a) { return "not:" + a.id; });
+    return [bolum];
+  }
+  function geriAlinabilirMi(bolum) {
+    var ks = bolumAnahtarlari(bolum);
+    return geriAlYigini.some(function (x) { return ks.indexOf(x.k) >= 0; });
+  }
+  function geriAlDugmeleriniGuncelle() {
+    document.querySelectorAll("[data-geri-al]").forEach(function (d) { d.disabled = !geriAlinabilirMi(d.dataset.geriAl); });
+  }
+  function geriAl(bolum) {
+    var ks = bolumAnahtarlari(bolum), i = geriAlYigini.length - 1;
+    while (i >= 0 && ks.indexOf(geriAlYigini[i].k) < 0) i--;
+    if (i < 0) { mesaj("Geri alınacak bir şey yok."); return; }
+    var g = geriAlYigini[i].g;
+    // Aynı anda olan değişiklikleri (ör. az işareti iki deftere birden) birlikte geri al
+    var adimlar = geriAlYigini.filter(function (x, j) { return x.g === g && ks.indexOf(x.k) >= 0 && j <= i; });
+    adimlar.forEach(function (x) {
+      if (x.k.indexOf("not:") === 0) notlar[x.k.slice(4)] = x.v;
+      else if (x.k === "liste") liste = JSON.parse(x.v);
+      else if (x.k === "nihai") nihai = JSON.parse(x.v);
+      else if (x.k === "hatirlatma") hatirlatma = JSON.parse(x.v);
+    });
+    geriAlYigini = geriAlYigini.filter(function (x) { return adimlar.indexOf(x) < 0; });
+    try { sessionStorage.setItem("ma_geri_al", JSON.stringify(geriAlYigini)); } catch (e) {}
+    geriAliniyor = true;
+    try {
+      hepsiniKaydet(); alanlariDoldur(); urunDegisiklikleriniKaydet();
+      if (typeof sktKartlariniGoster === "function") sktKartlariniGoster();
+      eksikListesiniGoster(); hatirlatmaGoster(); tavsiyeleriGoster();
+    } finally { geriAliniyor = false; }
+    geriAlDugmeleriniGuncelle();
+    mesaj("↩️ Geri alındı");
+  }
+  // "Form yok, dert yok" kartları: Buzdolabım'a kaydır; "yaz" ise not defterine imleci koy
+  function mansettenGit(tur) {
+    var not = document.getElementById("not-buzdolabi");
+    var hedef = not ? (not.closest(".dolap-goz") || not) : document.getElementById("yiyecekAlanlari");
+    if (!hedef) return;
+    // Üstte yapışık duran menü çubuğu kartın başını örtmesin
+    var nav = document.querySelector("nav"), ust = 10;
+    if (nav && /sticky|fixed/.test(getComputedStyle(nav).position)) ust += nav.getBoundingClientRect().height;
+    window.scrollTo({ top: hedef.getBoundingClientRect().top + window.scrollY - ust, behavior: hareketAzMi() ? "auto" : "smooth" });
+    if (tur === "yaz" && not) setTimeout(function () { not.focus({ preventScroll: true }); var n = not.value.length; not.setSelectionRange(n, n); }, 450);
+  }
+  // Temizle: bölümü boşaltır (Geri al ile geri getirilebilir)
+  function bolumuTemizle(bolum) {
+    if (bolum.indexOf("not:") === 0) {
+      var id = bolum.slice(4);
+      if (!(notlar[id] || "").trim()) { mesaj("Burası zaten boş."); return; }
+      notlar[id] = "";
+      hepsiniKaydet(); alanlariDoldur(); urunDegisiklikleriniKaydet();
+      if (typeof sktKartlariniGoster === "function") sktKartlariniGoster();
+      eksikListesiniGoster(); tavsiyeleriGoster();
+    } else if (bolum === "az") {
+      var azlar = azOlanUrunler();
+      if (!azlar.length) { mesaj("Az olan ürünün yok."); return; }
+      azlar.forEach(function (u) { azIsaretiniKaldir(u.anahtar, u.yerId); });
+      urunlerimiYenile();
+    } else if (bolum === "hatirlatma") {
+      if (!hatirlatma.not && !hatirlatma.gunler.length) { mesaj("Burası zaten boş."); return; }
+      hatirlatma = { not: "", gunler: [] }; hepsiniKaydet(); hatirlatmaGoster();
+    } else { listeyiTemizle(bolum); return; }
+    mesaj("🗑️ Temizlendi. Yanlışlıkla olduysa ↩️ Geri al'a dokun.");
+  }
+  function geriAlTemizleHtml(bolum) {
+    return '<button class="btn ikincil" data-temizle="' + bolum + '">🗑️ Temizle</button>' +
+      '<button class="btn ikincil" data-geri-al="' + bolum + '"' + (geriAlinabilirMi(bolum) ? '' : ' disabled') + '>↩️ Geri al</button>';
+  }
+
   function hepsiniKaydet() {
-    yaz("ma_notlar", notlar); yaz("ma_liste", liste); yaz("ma_hatirlatma", hatirlatma); yaz("ma_menu", menu);
+    geriAlKaydet();
+    yaz("ma_notlar", notlar); yaz("ma_liste", liste); yaz("ma_nihai", nihai); yaz("ma_hatirlatma", hatirlatma); yaz("ma_menu", menu);
     misafirUyarisiGerekirseGoster();
   }
 
@@ -2337,7 +2503,7 @@
     var sonKelime = n.split(" ").pop();
     if (alanId === "dondurucu") return { kapali: 365, not: "Derin dondurucuda 1 yıl" };
     if (/^(süt|ayran|kefir)$/.test(n) || /(^| )(süt|ayran|kefir)$/.test(n) && reyon === "Süt Ürünleri") return { kapali: 7, not: "Süt 1 hafta" };
-    if (sonKelime === "yumurta") return { kapali: 14, not: "Yumurta 2 hafta" };
+    if (sonKelime === "yumurta") return { kapali: 30, not: "Yumurta 1 ay" };
     switch (reyon) {
       case "Sebze": case "Meyve": return { kapali: 7, not: "Meyve ve sebze 1 hafta" };
       case "Et, Tavuk & Balık": return { kapali: 3, not: "Buzdolabında çiğ et 3 gün. Dondurucuya koyarsan 1 yıl" };
@@ -2445,6 +2611,7 @@
           '<input type="text" id="sktMiktar" value="' + esc(miktar) + '" placeholder="Miktar yaz" autocomplete="off">' +
           '<button type="button" class="skt-adim" data-skt-adim="1" aria-label="Artır">+</button>' +
         '</div>' +
+        '<div class="skt-cipler" id="sktSeviyeler"><span>Ya da:</span>' + seviyeCipleri(miktar) + '</div>' +
       '</div>' +
       '<div class="skt-bolum">' +
         '<label for="sktTarih"><b>Son kullanma tarihi</b> <small id="sktTarihNot">' + (k.s ? '(sen girdin)' : kural ? '(tahmini: ' + esc(kural.not) + ')' : '') + '</small></label>' +
@@ -2513,9 +2680,34 @@
     if (birimEs(x.birim) !== birimEs(y.birim)) return null;
     return sayiMetni(x.sayi + y.sayi) + (x.birim ? " " + x.birim : "");
   }
+  // Sayısız miktarlar için kademe: "çok az" → "az" → "yeterli" → "çok" (− / + bunlar arasında gezer)
+  var SEVIYELER = ["çok az", "az", "yeterli", "çok"];
+  function seviyeBul(m) {
+    m = (m || "").toLocaleLowerCase("tr").trim();
+    if (!m || /\d/.test(m) && !/(^| )(az|çok|yeterli)$/.test(m)) return -1;
+    if (/(^| )(çok az|azıcık)$/.test(m)) return 0;
+    if (/(^| )(az|biraz|azaldı)$/.test(m)) return 1;
+    if (/(^| )(yeterli|yeterince)$/.test(m)) return 2;
+    if (/(^| )(çok|bol|bolca)$/.test(m)) return 3;
+    return -1;
+  }
+  function seviyeCipleri(m) {
+    var i = seviyeBul(m);
+    return SEVIYELER.map(function (sv, k) {
+      return '<button type="button" class="skt-cip' + (k === i ? ' secili' : '') + '" data-skt-seviye="' + sv + '" aria-pressed="' + (k === i) + '">' + sv + '</button>';
+    }).join("");
+  }
+  function sktSeviyeSec(sv) {
+    var kutu = document.getElementById("sktMiktar"); if (!kutu) return;
+    kutu.value = sv;
+    var c = document.getElementById("sktSeviyeler");
+    if (c) c.innerHTML = '<span>Ya da:</span>' + seviyeCipleri(sv);
+  }
   // − / + düğmeleri
   function sktMiktarAdim(yon) {
-    var kutu = document.getElementById("sktMiktar"), c = miktarCoz(kutu.value), x = c.sayi;
+    var kutu = document.getElementById("sktMiktar"), sv = seviyeBul(kutu.value);
+    if (sv >= 0) { sktSeviyeSec(SEVIYELER[Math.max(0, Math.min(SEVIYELER.length - 1, sv + yon))]); return; }
+    var c = miktarCoz(kutu.value), x = c.sayi;
     if (x === null) { if (yon > 0) kutu.value = ("1 " + c.birim).trim(); return; }
     if (yon > 0) x = x < 1 ? 1 : Math.floor(x) + 1;
     else x = x > 1 ? Math.ceil(x) - 1 : x === 1 ? 0.5 : 0.5;
@@ -2822,6 +3014,7 @@
           '<button class="btn yesil ses-basla" data-ses="' + a.id + '">🎤 Başla</button>' +
           '<button class="btn kirmizi ses-bitir" data-ses-bitir="' + a.id + '" disabled>⏹ Bitir</button>' +
           '<button class="btn foto-ekle" data-foto="' + a.id + '" title="Fiş, fatura, irsaliye ya da herhangi bir listenin fotoğrafından ürün ekle">📷 Fotoğraftan ekle</button>' +
+          geriAlTemizleHtml("not:" + a.id) +
           '<span class="sayac" id="sayac-' + a.id + '"></span>' +
         '</div>' +
       '</div>' +
@@ -3011,7 +3204,7 @@
     var alanId = e.target.dataset.alan;
     notlar[alanId] = e.target.value;
     clearTimeout(yazmaZamanlayicilari[alanId]);
-    yazmaZamanlayicilari[alanId] = setTimeout(function () { hepsiniKaydet(); alaniGoster(alanId); }, 300);
+    yazmaZamanlayicilari[alanId] = setTimeout(function () { yaziKaydi = true; hepsiniKaydet(); alaniGoster(alanId); }, 300);
   }
 
   // Sesle ekleme: tarayıcının konuşma tanıma özelliği (Chrome ve Edge'de çalışır)
@@ -3897,133 +4090,172 @@
     }
   }
 
-  function listeyeElleEkle() {
-    var kutu = document.getElementById("listeyeElleKutu");
-    notuAnla(kutu.value).forEach(function (u) { listeyeEkle(u.ham, u.ad, "Kendi notum"); });
+  // "Hadi bir alışveriş listesi yapalım" listesine ekler. Aynı ürün varsa sadece kaynağını not eder.
+  function nihaiyeEkle(metin, anahtar, kaynak) {
+    var norm = normalIsim(anahtar);
+    var var_olan = nihai.find(function (x) { return !x.alindi && normalIsim(x.anahtar) === norm; });
+    if (var_olan) { if (kaynak && var_olan.kaynaklar.indexOf(kaynak) < 0) var_olan.kaynaklar.push(kaynak); return false; }
+    nihai.push({ metin: metin, anahtar: anahtar, kaynaklar: kaynak ? [kaynak] : [], alindi: false });
+    hareketEkle("🛒", metin + " alışveriş listesine eklendi");
+    return true;
+  }
+  function listeDizi(hangi) { return hangi === "menu" || hangi === "liste" ? liste : nihai; }
+  function alisverisiYenile() { hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster(); }
+
+  // Not kutusuna gelişigüzel yazılanları ayıklayıp listeye ekler
+  function notKutusundanEkle(kutuId, ekle) {
+    // "2 kg elma 6 muz" gibi virgülsüz yazılanları da ayır: ürün adından sonra gelen sayı yeni bir ürün başlatır
+    var kutu = document.getElementById(kutuId);
+    var metin = kutu.value.replace(/\s+ve\s+/gi, ", ").replace(/([a-zçğıöşüâîû)])\s+(?=\d+(?:[.,]\d+)?\s*[a-zçğıöşüâîû])/gi, "$1, ");
+    var urunler = notuAnla(metin);
+    if (!urunler.length) { kutu.focus(); return 0; }
+    var sayi = 0;
+    urunler.forEach(function (u) { if (ekle(u) !== false) sayi++; });
     kutu.value = "";
-    hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster();
+    return sayi || urunler.length;
+  }
+  function nihaiNotuEkle() {
+    var n = notKutusundanEkle("nihaiNot", function (u) { return nihaiyeEkle(u.ham, u.ad, ""); });
+    if (!n) return;
+    alisverisiYenile(); mesaj(n + " ürün listene eklendi 🛒");
+  }
+  function listeyeElleEkle() {
+    var n = notKutusundanEkle("listeyeElleKutu", function (u) { listeyeEkle(u.ham, u.ad, "Kendi notum"); });
+    if (!n) return;
+    alisverisiYenile();
   }
 
-  // Alışveriş listesi market rafı gibi: alınacaklar reyon reyon raflarda, dokununca sepete düşer
-  var PAKET_RENKLERI = ["#e17055", "#00b894", "#0984e3", "#fdcb6e", "#e84393", "#6c5ce7", "#00cec9", "#d35400"];
-  function eksikListesiniGoster() {
-    var alan = document.getElementById("eksikListesi");
-    if (liste.length === 0) {
-      alan.innerHTML = '<p class="bos">Listen boş. Tariflerden "Eksikleri listeye ekle" diyebilirsin.</p>';
-      return;
+  // Ürünlerim'deki miktarı kilograma çevirir: "750 g" → 0,75, "yarım kg" → 0,5. Ağırlık yazılmamışsa null.
+  var KESIR_SOZ = { "yarım": 0.5, "çeyrek": 0.25 };
+  function miktarSayisi(w) {
+    if (KESIR_SOZ[w] !== undefined) return KESIR_SOZ[w];
+    if (SAYI_SOZ[w] !== undefined) return SAYI_SOZ[w];
+    var r = /^(\d+(?:[.,]\d+)?)(?:-(\d+(?:[.,]\d+)?))?$/.exec(w);
+    return r ? parseFloat((r[2] || r[1]).replace(",", ".")) : null;
+  }
+  function miktarBirimli(u, birimler) {
+    var t = (u.miktar || "").toLocaleLowerCase("tr").replace(/[()]/g, " ").split(/\s+/).filter(Boolean);
+    for (var i = 0; i < t.length; i++) {
+      if (birimler[t[i]] === undefined) continue;
+      var n = i > 0 ? miktarSayisi(t[i - 1]) : 1;
+      if (n === null) n = 1;
+      if (i > 1 && t[i - 1] === "buçuk") n = (miktarSayisi(t[i - 2]) || 0) + 0.5;
+      return n * birimler[t[i]];
     }
-    var sirali = liste.map(function (x, i) { return { x: x, i: i }; });
-    var raftakiler = sirali.filter(function (o) { return !o.x.alindi; });
-    var sepettekiler = sirali.filter(function (o) { return o.x.alindi; });
-    function ad(x) { var u = notuAnla(x.metin)[0]; return u ? satiriGuzellestir(u) : x.metin; }
-    var raflar = reyonlaraAyir(raftakiler, function (o) { return o.x.anahtar || o.x.metin; }, false).map(function (g, gi) {
-      var renk = PAKET_RENKLERI[gi % PAKET_RENKLERI.length];
-      return '<div class="m-raf"><div class="m-raf-urunler">' + g.urunler.map(function (o) {
-        return '<div class="m-urun" style="--paket:' + renk + '">' +
-          '<button class="m-urun-al" data-raf-al="' + o.i + '" title="Aldım: sepete at">' +
-            '<span class="m-paket" aria-hidden="true">' + g.reyon.ikon + '</span>' +
-            '<span class="m-ad">' + esc(ad(o.x)) + '</span>' +
-            '<span class="m-kaynak">' + esc(o.x.kaynaklar.join(" · ")) + '</span></button>' +
-          '<button class="m-sil" data-listeden-sil="' + o.i + '" title="Listeden sil" aria-label="Listeden sil">✕</button></div>';
-      }).join("") + '</div><div class="m-raf-tahta"><span class="m-raf-etiket">' + g.reyon.ikon + ' ' + esc(g.reyon.ad) + '</span></div></div>';
+    return null;
+  }
+  function kgMiktari(u) { return miktarBirimli(u, { kg: 1, g: 0.001, gr: 0.001, gram: 0.001 }); }
+  function adetMiktari(u) { return miktarBirimli(u, { adet: 1 }); }
+
+  // Seçenek düğmeleri: ürünleri asıl alışveriş listesine getirir
+  function nihaiyeGetir(tur) {
+    var eklenen = 0, bulunan = 0, yazi;
+    if (tur === "menu") {
+      var bekleyen = liste.filter(function (x) { return !x.alindi; });
+      bulunan = bekleyen.length;
+      bekleyen.forEach(function (x) { if (nihaiyeEkle(x.metin, x.anahtar, "Menüdeki eksik")) eklenen++; });
+      yazi = bulunan ? null : "Menüdeki eksiklerin boş. Tariflerden \"Eksikleri listeye ekle\" diyebilirsin.";
+    } else {
+      var urunler = evdekiUrunlerTemizlikDahil(), sinir = 0;
+      if (tur === "az") urunler = urunler.filter(function (u) { return u.az; });
+      else if (tur === "kg") urunler = urunler.filter(function (u) { var k = kgMiktari(u); return k !== null && k < 1; });
+      else if (tur === "adet") {
+        sinir = parseInt(document.getElementById("adetSiniri").value, 10);
+        if (!(sinir > 0)) { mesaj("Önce kaç adet olduğunu yaz 🙂"); document.getElementById("adetSiniri").focus(); return; }
+        urunler = urunler.filter(function (u) { var a = adetMiktari(u); return a !== null && a < sinir; });
+      }
+      bulunan = urunler.length;
+      var kaynak = { az: "Az olan", kg: "1 kg'dan az", adet: sinir + " adetten az" }[tur];
+      urunler.forEach(function (u) { if (nihaiyeEkle(basHarfBuyuk(u.ad), u.ad, kaynak)) eklenen++; });
+      if (!bulunan) yazi = {
+        az: "Az olan ürünün yok 👍",
+        kg: "Ürünlerim'de 1 kg'dan az olan bir ürün bulamadım. (Miktarı kg ya da gram yazılmış ürünlere bakıyorum.)",
+        adet: "Ürünlerim'de " + sinir + " adetten az olan bir ürün bulamadım. (Miktarı adetle yazılmış ürünlere bakıyorum.)"
+      }[tur];
+    }
+    alisverisiYenile();
+    if (yazi) mesaj(yazi);
+    else if (!eklenen) mesaj("Bunların hepsi zaten listende 👍");
+    else mesaj(eklenen + " ürün alışveriş listene eklendi 🛒");
+  }
+
+  // Liste satırları: market reyonlarına göre gruplu ama reyon adı yazmadan (meyveler alt alta, sebzeler alt alta)
+  function listeSatiriAdi(x) { var u = notuAnla(x.metin)[0]; return u ? satiriGuzellestir(u) : x.metin; }
+  function listeHtml(dizi, hangi, bosYazi) {
+    if (!dizi.length) return '<p class="liste-bos">' + bosYazi + '</p>';
+    var menuMu = hangi === "menu";
+    var nihaidekiler = menuMu ? nihai.filter(function (x) { return !x.alindi; }).map(function (x) { return isimBilgisi(x.anahtar); }) : [];
+    var sirali = dizi.map(function (x, i) { return { x: x, i: i }; });
+    return reyonlaraAyir(sirali, function (o) { return o.x.anahtar || o.x.metin; }, false).map(function (g) {
+      return '<div class="liste-grup">' + g.urunler.map(function (o) {
+        var bilgi = isimBilgisi(o.x.anahtar || o.x.metin);
+        var listede = menuMu && !o.x.alindi && nihaidekiler.some(function (l) { return eslesir(l, bilgi); });
+        var kaynak = (o.x.kaynaklar || []).filter(function (k) { return k && k !== "Kendi notum"; }).join(" · ");
+        return '<div class="liste-satir' + (o.x.alindi ? ' alindi' : '') + '">' +
+          '<label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer">' +
+            (menuMu ? '' : '<input type="checkbox" data-n-alindi="' + o.i + '"' + (o.x.alindi ? ' checked' : '') + '>') +
+            '<span class="ls-ad"><b style="font-weight:500">' + esc(listeSatiriAdi(o.x)) + '</b>' + (kaynak ? '<small>' + esc(kaynak) + '</small>' : '') + '</span></label>' +
+          (listede ? '<span class="ls-rozet">✓ listede</span>' : '') +
+          '<button class="sil" ' + (menuMu ? 'data-listeden-sil="' : 'data-n-sil="') + o.i + '" title="Listeden sil" aria-label="Listeden sil">✕</button></div>';
+      }).join("") + '</div>';
     }).join("");
-    alan.innerHTML = '<div class="market"><div class="market-tabela">🏪 Market rafın<small>Aldığın ürüne dokun, sepete atılsın. Yanlışlıkla attıysan sepetteki ürüne dokun, rafa geri döner.</small></div>' +
-      (raflar || '<p class="m-bos">🎉 Raflarda alınacak bir şey kalmadı. Hepsi sepette!</p>') + '</div>' +
-      '<div class="sepet-cubugu" id="sepetCubugu">' +
-        '<div class="sepet-simge" id="sepetSimge" aria-hidden="true">' +
-          '<svg viewBox="0 0 64 54"><path d="M14 22 Q32 -4 50 22" fill="none" stroke="#8d5a2b" stroke-width="4" stroke-linecap="round"/>' +
-          '<path d="M4 20 H60 L54 50 Q53 53 50 53 H14 Q11 53 10 50 Z" fill="#c8894a"/>' +
-          '<g stroke="#9a6233" stroke-width="2.2"><path d="M7 30 H57 M9 40 H55"/><path d="M20 21 L22 52 M32 21 V52 M44 21 L42 52"/></g>' +
-          '<rect x="2" y="17" width="60" height="7" rx="3.5" fill="#a86d36"/></svg>' +
-          '<span class="sepet-sayi">' + (sepettekiler.length || "") + '</span></div>' +
-        '<div class="sepet-ic"><b>' + (sepettekiler.length ? '🧺 Sepette ' + sepettekiler.length + ' ürün' : '🧺 Sepetin boş') + '</b>' +
-          (sepettekiler.length ? '<div class="sepet-urunler">' + sepettekiler.map(function (o) {
-            return '<button data-raf-al="' + o.i + '" title="Rafa geri koy">✓ ' + esc(ad(o.x)) + '</button>';
-          }).join("") + '</div>' : '<div class="aciklama" style="margin:2px 0 0">Aldıkların buraya düşer.</div>') + '</div>' +
-        (sepettekiler.length ? '<button class="btn yesil" data-sepet-bosalt="1">🧊 Dolaba yerleştir</button>' : '') +
-      '</div>';
+  }
+  function eksikListesiniGoster() {
+    var n = document.getElementById("nihaiListe");
+    if (n) n.innerHTML = listeHtml(nihai, "nihai", "Listen henüz boş. Yukarıdaki seçeneklere dokun ya da nota yaz.");
+    var m = document.getElementById("eksikListesi");
+    if (m) m.innerHTML = listeHtml(liste, "menu", "Burası boş. Tariflerden \"Eksikleri listeye ekle\" dediğinde eksikler burada toplanır.");
   }
 
-  function rafdanSepete(i, buton) {
-    var x = liste[i];
-    if (!x) return;
-    x.alindi = !x.alindi;
-    var kaynakKutu = x.alindi && buton ? buton.getBoundingClientRect() : null;
-    var paket = buton && buton.querySelector(".m-paket") ? buton.querySelector(".m-paket").textContent : "🛒";
-    var adi = buton && buton.querySelector(".m-ad") ? buton.querySelector(".m-ad").textContent : x.metin;
-    hepsiniKaydet(); eksikListesiniGoster();
-    var simge = document.getElementById("sepetSimge");
-    if (!x.alindi || !kaynakKutu || !simge || hareketAzMi() || !document.documentElement.animate) {
-      if (simge && x.alindi) { simge.classList.remove("sallan"); void simge.offsetWidth; simge.classList.add("sallan"); }
-      return;
-    }
-    var hedefKutu = simge.getBoundingClientRect();
-    var u = document.createElement("div");
-    u.className = "ucan-urun";
-    u.innerHTML = '<span>' + esc(paket) + '</span>' + esc(adi.length > 18 ? adi.slice(0, 17) + "…" : adi);
-    u.style.left = kaynakKutu.left + "px"; u.style.top = kaynakKutu.top + "px";
-    // Büyük yazıda sayfa yakınlaştırılmış olur; uçan ürünü <html>'e ekleyince ölçüler ekranla birebir tutar
-    document.documentElement.appendChild(u);
-    var dx = hedefKutu.left + hedefKutu.width / 2 - (kaynakKutu.left + u.offsetWidth / 2);
-    var dy = hedefKutu.top + hedefKutu.height / 2 - (kaynakKutu.top + u.offsetHeight / 2);
-    var tepe = Math.min(-60, dy * .25 - 70);
-    u.animate([
-      { transform: "translate(0,0) scale(1) rotate(0)", opacity: 1 },
-      { transform: "translate(" + dx * .45 + "px," + tepe + "px) scale(.85) rotate(-12deg)", opacity: 1, offset: .4 },
-      { transform: "translate(" + dx + "px," + dy + "px) scale(.25) rotate(18deg)", opacity: .7 }
-    ], { duration: 720, easing: "cubic-bezier(.45,0,.6,1)" }).onfinish = function () {
-      u.remove();
-      var s = document.getElementById("sepetSimge");
-      if (s) { s.classList.remove("sallan"); void s.offsetWidth; s.classList.add("sallan"); }
-    };
-  }
-
-  function sepetiDolabaBosalt() {
-    var s = document.getElementById("sepetSimge");
-    if (s && !hareketAzMi() && s.animate) {
-      s.animate([{ transform: "none" }, { transform: "translateY(-14px) rotate(-25deg)" }, { transform: "none" }], { duration: 420 });
-      setTimeout(alinanlariUrunlereEkle, 380);
-    } else alinanlariUrunlereEkle();
-  }
-
-  function alinanlariUrunlereEkle() {
-    var alinanlar = liste.filter(function (x) { return x.alindi; });
+  function alinanlariUrunlereEkle(hangi) {
+    var dizi = listeDizi(hangi);
+    var alinanlar = dizi.filter(function (x) { return x.alindi; });
     if (alinanlar.length === 0) { mesaj("Önce aldıklarını işaretle ✓"); return; }
-    var yeniAlinanlar = [];
+    var yeniAlinanlar = [], alinanBilgiler = [];
     alinanlar.forEach(function (x) {
       var bilgi = isimBilgisi(x.anahtar);
       var kilere = KILERE_GIDENLER.indexOf(bilgi.tam) >= 0 || (bilgi.son && KILERE_GIDENLER.indexOf(bilgi.son) >= 0);
       var temiz = temizlikUrunuMu(x.anahtar) || temizlikUrunuMu(x.metin);
       var hedef = temiz ? "temizlik" : kilere ? "kiler" : "buzdolabi";
+      azIsaretiniKaldir(x.anahtar);
       notaEkle(hedef, x.metin.toLocaleLowerCase("tr"));
       var au = notuAnla(x.metin.toLocaleLowerCase("tr"))[0];
       if (au && !temiz) yeniAlinanlar.push(sktAnahtar(hedef, au.ad));
+      alinanBilgiler.push(bilgi);
     });
-    liste = liste.filter(function (x) { return !x.alindi; });
+    if (hangi === "menu") liste = liste.filter(function (x) { return !x.alindi; });
+    else {
+      nihai = nihai.filter(function (x) { return !x.alindi; });
+      // Alınan ürün artık menüde de eksik değil
+      liste = liste.filter(function (x) { var b = isimBilgisi(x.anahtar); return !alinanBilgiler.some(function (a) { return eslesir(a, b); }); });
+    }
     hepsiniKaydet(); tumNotlariDuzenle(); alanlariDoldur(); eksikListesiniGoster(); tavsiyeleriGoster();
     urunDegisiklikleriniKaydet();
     sktYenidenAlindi(yeniAlinanlar);
     mesaj(alinanlar.length + " ürün yerine eklendi (buzdolabı, kiler ya da temizlik malzemeleri) 🧺");
   }
 
-  function listeMetni() {
-    return liste.filter(function (x) { return !x.alindi; }).map(function (x) { return "• " + x.metin; }).join("\n");
+  function listeMetni(hangi) {
+    return listeDizi(hangi).filter(function (x) { return !x.alindi; }).map(function (x) { return "• " + listeSatiriAdi(x); }).join("\n");
   }
-  function listeyiKopyala() {
-    var metin = listeMetni();
+  function listeyiKopyala(hangi) {
+    var metin = listeMetni(hangi);
     if (!metin) { mesaj("Listende ürün yok."); return; }
     navigator.clipboard.writeText("🛒 Alışveriş listem\n" + metin)
       .then(function () { mesaj("Liste kopyalandı 📋"); })
       .catch(function () { mesaj("Kopyalanamadı, tarayıcı izin vermedi."); });
   }
-  function whatsappPaylas() {
-    var metin = listeMetni();
+  function whatsappPaylas(hangi) {
+    var metin = listeMetni(hangi);
     if (!metin) { mesaj("Listende ürün yok."); return; }
     window.open("https://wa.me/?text=" + encodeURIComponent("🛒 Alışveriş listem\n" + metin), "_blank");
   }
-  function listeyiTemizle() {
-    if (liste.length) hareketEkle("🧹", "Alışveriş listesi temizlendi (" + liste.length + " ürün)");
-    liste = []; hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster(); mesaj("Liste temizlendi.");
+  function listeyiTemizle(hangi) {
+    var dizi = listeDizi(hangi);
+    if (!dizi.length) { mesaj("Liste zaten boş."); return; }
+    hareketEkle("🧹", (hangi === "menu" || hangi === "liste" ? "Menüdeki eksiklerim" : "Alışveriş listesi") + " temizlendi (" + dizi.length + " ürün)");
+    if (hangi === "menu" || hangi === "liste") liste = []; else nihai = [];
+    alisverisiYenile(); mesaj("Liste temizlendi.");
   }
 
   // ---------- Hatırlatmalar ----------
@@ -4051,7 +4283,7 @@
     TEMIZLIK_ALANLARI.forEach(function (a) {
       notuAnla(notlar[a.id] || "").forEach(function (u) { u.bilgi = isimBilgisi(u.ad); temizlikler.push(u); });
     });
-    var listedekiler = liste.map(function (x) { return isimBilgisi(x.anahtar); });
+    var listedekiler = nihai.concat(liste).map(function (x) { return isimBilgisi(x.anahtar); });
     var kuyruklar = TAVSIYE_GRUPLARI.map(function (g) {
       return g.urunler.filter(function (ad) {
         var r = isimBilgisi(ad), evdekiler = temizlikUrunuMu(ad) ? temizlikler : yiyecekler;
@@ -4084,45 +4316,86 @@
   }
 
   // ---------- Az olan ürünlerim ----------
-  // Ürünlerim'de "az süt", "az kıyma" gibi yazılanları bulur
+  // Ürünlerim'de "az süt", "az kıyma" gibi yazılanları bulur. Buraya yazılan ürün Ürünlerim'de "az" olur, silinince "az" kalkar.
+  var AZ_ALANLARI = YIYECEK_ALANLARI.concat(TEMIZLIK_ALANLARI);
+  function evdekiUrunlerTemizlikDahil() {
+    var hepsi = [];
+    AZ_ALANLARI.forEach(function (a) {
+      notuAnla(notlar[a.id] || "").forEach(function (u) { u.yer = a.id; u.bilgi = isimBilgisi(u.ad); hepsi.push(u); });
+    });
+    return hepsi;
+  }
   function azOlanUrunler() {
-    var listedekiler = liste.filter(function (x) { return !x.alindi; }).map(function (x) { return isimBilgisi(x.anahtar); });
-    return evdekiYiyecekler().filter(function (u) { return u.az; }).map(function (u) {
-      var alan = YIYECEK_ALANLARI.find(function (a) { return a.id === u.yer; });
-      return { ad: basHarfBuyuk(u.ad), anahtar: u.ad, yer: alan ? alan.baslik : "",
+    var listedekiler = nihai.filter(function (x) { return !x.alindi; }).map(function (x) { return isimBilgisi(x.anahtar); });
+    return evdekiUrunlerTemizlikDahil().filter(function (u) { return u.az; }).map(function (u) {
+      var alan = AZ_ALANLARI.find(function (a) { return a.id === u.yer; });
+      return { ad: basHarfBuyuk(u.ad), anahtar: u.ad, yerId: u.yer, yer: alan ? alan.baslik : "",
         listede: listedekiler.some(function (l) { return eslesir(l, u.bilgi); }) };
     });
+  }
+  // Bir defterdeki tek satırı değiştirir (eslesen: true dönen satır yeniSatir olur)
+  function notSatiriniDegistir(alanId, eslesen, yeniSatir) {
+    var degisti = false;
+    notlar[alanId] = notuAnla(notlar[alanId] || "").map(function (x) {
+      if (!degisti && eslesen(x)) { degisti = true; return yeniSatir(x); }
+      return x.ham.trim();
+    }).join(", ");
+    return degisti;
+  }
+  function azsizSatir(x) {
+    var m = (x.miktar || "").replace(/\([^)]*\)/g, " ").split(/\s+/).filter(function (w) { return w && !AZ_KELIMELERI.has(w); }).join(" ");
+    return (m ? m + " " : "") + basHarfBuyuk(x.ad);
+  }
+  function azIsaretle(u) {
+    var bilgi = isimBilgisi(u.ad), bulundu = false;
+    AZ_ALANLARI.forEach(function (a) {
+      if (bulundu) return;
+      bulundu = notSatiriniDegistir(a.id, function (x) { return eslesir(isimBilgisi(x.ad), bilgi) || eslesir(bilgi, isimBilgisi(x.ad)); },
+        function (x) { return "az " + basHarfBuyuk(x.ad); });
+    });
+    if (!bulundu) {
+      var kilere = KILERE_GIDENLER.indexOf(bilgi.tam) >= 0 || (bilgi.son && KILERE_GIDENLER.indexOf(bilgi.son) >= 0);
+      notaEkle(temizlikUrunuMu(u.ad) ? "temizlik" : kilere ? "kiler" : "buzdolabi", "az " + basHarfBuyuk(u.ad));
+    }
+  }
+  function azIsaretiniKaldir(anahtar, yerId) {
+    var bilgi = isimBilgisi(anahtar);
+    (yerId ? [{ id: yerId }] : AZ_ALANLARI).forEach(function (a) {
+      notSatiriniDegistir(a.id, function (x) { return x.az && (eslesir(isimBilgisi(x.ad), bilgi) || eslesir(bilgi, isimBilgisi(x.ad))); }, azsizSatir);
+    });
+  }
+  function urunlerimiYenile() {
+    hepsiniKaydet(); alanlariDoldur(); urunDegisiklikleriniKaydet();
+    if (typeof sktKartlariniGoster === "function") sktKartlariniGoster();
+    eksikListesiniGoster(); tavsiyeleriGoster();
+  }
+  function azNotuEkle() {
+    var adlar = [];
+    var n = notKutusundanEkle("azNot", function (u) { azIsaretle(u); adlar.push(basHarfBuyuk(u.ad)); });
+    if (!n) return;
+    urunlerimiYenile();
+    mesaj("⚠️ Ürünlerim'de az olarak işaretlendi: " + adlar.join(", "));
+  }
+  function azdanCikar(yerId, anahtar) {
+    azIsaretiniKaldir(anahtar, yerId);
+    urunlerimiYenile();
+    mesaj(basHarfBuyuk(anahtar) + " artık az değil 👍");
   }
   function azOlanlariGoster() {
     var alan = document.getElementById("azOlanListesi");
     if (!alan) return;
     var azlar = azOlanUrunler();
-    var eklenecek = azlar.filter(function (u) { return !u.listede; }).length;
-    document.getElementById("azOlanArac").style.display = eklenecek ? "" : "none";
     if (azlar.length === 0) {
-      alan.innerHTML = '<p class="bos">Az olan ürünün yok. Ürünlerim\'de bir şey azaldıysa başına "az" yaz (ör. <i>az süt</i>), burada görünsün.</p>';
+      alan.innerHTML = '<p class="liste-bos">Az olan ürünün yok. Ürünlerinde bir şey azaldıysa ve oradan düzeltmeye üşendiysen hemen buraya ekleyebilirsin. Buraya yazdığın ürünler, Ürünlerim\'de de az olarak görünür.</p>';
       return;
     }
-    alan.innerHTML = azlar.map(function (u) {
-      return u.listede
-        ? '<span class="etiket var" title="' + esc(u.yer) + '">✓ ' + esc(u.ad) + ' <small>· listede</small></span>'
-        : '<button class="etiket az" style="border:none;cursor:pointer" title="' + esc(u.yer) + '" data-az-ekle="' + esc(u.anahtar) + '">＋ ' + esc(u.ad) + ' <small>· ' + esc(u.yer.replace(/^\S+\s/, "")) + '</small></button>';
-    }).join("");
+    alan.innerHTML = '<div style="margin-top:6px">' + azlar.map(function (u) {
+      return '<span class="etiket ' + (u.listede ? 'var' : 'az') + ' az-cip" title="' + esc(u.yer) + '">' + (u.listede ? '✓ ' : '') + esc(u.ad) +
+        ' <small>· ' + esc(u.listede ? 'listede' : u.yer.replace(/^\S+\s/, "")) + '</small>' +
+        '<button data-az-kaldir="' + esc(u.yerId + "|" + u.anahtar) + '" title="Az işaretini kaldır" aria-label="Az işaretini kaldır">✕</button></span>';
+    }).join("") + '</div>';
   }
-  function azOlaniListeyeEkle(anahtar) {
-    var u = azOlanUrunler().find(function (x) { return x.anahtar === anahtar; });
-    if (!u) return;
-    listeyeEkle(u.ad, u.anahtar, "Az kalan · " + u.yer.replace(/^\S+\s/, ""));
-    hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster();
-    mesaj(u.ad + " listene eklendi 🛒");
-  }
-  function azOlanlariListeyeEkle() {
-    var eklenecekler = azOlanUrunler().filter(function (u) { return !u.listede; });
-    if (eklenecekler.length === 0) { mesaj("Az olan ürünlerin zaten listende 👍"); return; }
-    eklenecekler.forEach(function (u) { listeyeEkle(u.ad, u.anahtar, "Az kalan · " + u.yer.replace(/^\S+\s/, "")); });
-    hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster();
-    mesaj(eklenecekler.length + " az olan ürün alışveriş listene eklendi 🛒");
-  }
+  function azOlanlariNihaiyeEkle() { nihaiyeGetir("az"); }
 
   // =====================================================================
   //  6) ÜYELİK: giriş yap / çıkış yap
@@ -4522,10 +4795,10 @@
     return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long" }) +
       ", " + d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
   }
-  function listeyiTarihleKaydet() {
+  function listeyiTarihleKaydet(hangi) {
     var k = aktifKullanici();
     if (!k) { mesaj("Listeni kaydetmek için önce ailemize katıl 🙂"); uyelikAc(); return; }
-    var kalemler = liste.map(function (x) { return { metin: x.metin, alindi: !!x.alindi }; });
+    var kalemler = listeDizi(hangi).map(function (x) { return { metin: x.metin, alindi: !!x.alindi }; });
     if (!kalemler.length) { mesaj("Listende ürün yok."); return; }
     kayitliListeler.unshift({ id: "l" + Date.now(), eposta: k.eposta, tarih: new Date().toISOString(), kalemler: kalemler });
     yaz("ma_kayitli_listeler", kayitliListeler);
@@ -4548,7 +4821,7 @@
     var l = kayitliListeler.find(function (x) { return x.id === id; }); if (!l) return;
     l.kalemler.forEach(function (x) {
       var u = notuAnla(x.metin)[0];
-      listeyeEkle(x.metin, u ? u.ad : x.metin, "Kayıtlı liste");
+      nihaiyeEkle(x.metin, u ? u.ad : x.metin, "Kayıtlı liste");
     });
     hepsiniKaydet(); eksikListesiniGoster(); perdeKapat("listelerPerdesi"); bolumAc("alisveris");
     mesaj("Liste alışveriş listene eklendi 🛒");
@@ -4585,7 +4858,7 @@
     return {
       surum: 1, tarih: new Date().toISOString(),
       profil: { ad: k.ad || "", eposta: k.eposta || "", tel: k.tel || "", adres: k.adres || "" },
-      notlar: notlar, liste: liste, hatirlatma: hatirlatma, menu: menu, sofra: sofra, mektuplar: mektuplar, skt: sktKayit, plan: plan,
+      notlar: notlar, liste: liste, nihai: nihai, hatirlatma: hatirlatma, menu: menu, sofra: sofra, mektuplar: mektuplar, skt: sktKayit, plan: plan,
       tarifler: uyeTarifleri.filter(function (t) { return t.ekleyenEposta === aktifEposta; }),
       kayitliListeler: kayitliListeler.filter(function (l) { return l.eposta === aktifEposta; }),
       gecmis: gecmis.filter(function (h) { return h.eposta === aktifEposta; }),
@@ -4600,7 +4873,8 @@
     sat.push("Geri yüklemek için: Mutfak Asistanı → adına dokun → 📥 Bilgilerimi içe aktar → bu dosyayı seç.");
     sat.push("");
     TUM_ALANLAR.forEach(function (a) { if ((notlar[a.id] || "").trim()) sat.push(a.baslik + ": " + notlar[a.id].trim()); });
-    if (liste.length) sat.push("🛒 Alışveriş listesi: " + liste.map(function (x) { return x.metin; }).join(", "));
+    if (nihai.length) sat.push("🛒 Alışveriş listesi: " + nihai.map(function (x) { return x.metin; }).join(", "));
+    if (liste.length) sat.push("🧾 Menüdeki eksiklerim: " + liste.map(function (x) { return x.metin; }).join(", "));
     if (menu.length) sat.push("🍽️ Menüm: " + menu.join(", "));
     if (v.tarifler.length) sat.push("🍲 Tariflerim: " + v.tarifler.map(function (t) { return t.ad; }).join(", "));
     if (v.kayitliListeler.length) sat.push("📌 Kayıtlı listeler: " + v.kayitliListeler.length + " adet");
@@ -4644,7 +4918,7 @@
       var v;
       try { v = JSON.parse(metin.slice(i + YEDEK_ISARETI.length).trim()); } catch (e) { hata.textContent = "Dosya bozulmuş, okunamadı."; return; }
       if (!v || !v.notlar) { hata.textContent = "Dosyada bilgi bulunamadı."; return; }
-      notlar = v.notlar || {}; liste = v.liste || []; hatirlatma = v.hatirlatma || hatirlatma; menu = v.menu || [];
+      notlar = v.notlar || {}; liste = v.liste || []; nihai = v.nihai || []; hatirlatma = v.hatirlatma || hatirlatma; menu = v.menu || [];
       hepsiniKaydet();
       if (v.sofra) yaz("ma_sofra", v.sofra);
       if (v.mektuplar) yaz("ma_mektuplar", v.mektuplar);
@@ -4733,7 +5007,7 @@
   }
   // Hesap kalır; notlar, listeler, menü, sofra, tarifler ve mektuplar silinir
   function verileriSil() {
-    ["ma_notlar", "ma_liste", "ma_hatirlatma", "ma_menu", "ma_sofra", "ma_mektuplar", "ma_gecmis", "ma_skt", "ma_plan", "urunler", "alisveris", "dolap"]
+    ["ma_notlar", "ma_liste", "ma_nihai", "ma_hatirlatma", "ma_menu", "ma_sofra", "ma_mektuplar", "ma_gecmis", "ma_skt", "ma_plan", "urunler", "alisveris", "dolap"]
       .forEach(function (a) { sil(a); });
     if (aktifEposta) {
       yaz("ma_uye_tarifleri", uyeTarifleri.filter(function (t) { return t.ekleyenEposta !== aktifEposta; }));
@@ -4759,7 +5033,7 @@
     yaz("ma_aboneler", aboneler); yaz("ma_uye_tarifleri", uyeTarifleri); yaz("ma_kayitli_listeler", kayitliListeler);
     if (aktifEposta === eposta) { aktifEposta = null; yaz("ma_kullanici", null); }
     if (cihazVerisi) {
-      ["ma_notlar", "ma_liste", "ma_hatirlatma", "ma_menu", "ma_sofra", "ma_mektuplar", "ma_ses_onay", "ma_gecmis", "ma_skt", "ma_plan", "urunler", "alisveris", "dolap"]
+      ["ma_notlar", "ma_liste", "ma_nihai", "ma_hatirlatma", "ma_menu", "ma_sofra", "ma_mektuplar", "ma_ses_onay", "ma_gecmis", "ma_skt", "ma_plan", "urunler", "alisveris", "dolap"]
         .forEach(function (a) { try { localStorage.removeItem(a); } catch (e) {} });
       try { sessionStorage.setItem("ma_silindi", "hesap"); } catch (e) {}
       location.reload();
@@ -5475,17 +5749,21 @@
     }
     else if (d.eksikEkle !== undefined) tarifEksikleriniEkle(+d.eksikEkle);
     else if (d.menu !== undefined) menuDegistir(+d.menu);
-    else if (d.rafAl !== undefined) rafdanSepete(+d.rafAl, b);
-    else if (d.sepetBosalt !== undefined) sepetiDolabaBosalt();
+    else if (d.getir) nihaiyeGetir(d.getir);
+    else if (d.temizle) bolumuTemizle(d.temizle);
+    else if (d.mansetGit) mansettenGit(d.mansetGit);
+    else if (d.geriAl) geriAl(d.geriAl);
+    else if (d.nAlindi !== undefined) { nihai[+d.nAlindi].alindi = b.checked; hepsiniKaydet(); eksikListesiniGoster(); }
+    else if (d.nSil !== undefined) { nihai.splice(+d.nSil, 1); alisverisiYenile(); }
+    else if (d.azKaldir) { var ak = d.azKaldir.split("|"); azdanCikar(ak[0], ak.slice(1).join("|")); }
     else if (d.cekmece) cekmeceAcKapa(d.cekmece);
     else if (d.alindi !== undefined) { liste[+d.alindi].alindi = b.checked; hepsiniKaydet(); eksikListesiniGoster(); }
-    else if (d.listedenSil !== undefined) { liste.splice(+d.listedenSil, 1); hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster(); }
+    else if (d.listedenSil !== undefined) { liste.splice(+d.listedenSil, 1); alisverisiYenile(); }
     else if (d.gun !== undefined) {
       var g = +d.gun, i = hatirlatma.gunler.indexOf(g);
       if (i >= 0) hatirlatma.gunler.splice(i, 1); else hatirlatma.gunler.push(g);
       hepsiniKaydet(); hatirlatmaGoster();
     }
-    else if (d.azEkle) { azOlaniListeyeEkle(d.azEkle); }
     else if (d.skt) sktAc(d.skt);
     else if (d.planOlustur) { var po = d.planOlustur.split("|"); planOlustur(po[0], planKisiSecim, po[1] || (plan && plan.mod)); }
     else if (d.planKisi) { planKisiSecim = +d.planKisi; planKartiniGoster(); }
@@ -5496,6 +5774,7 @@
     else if (d.planSil) { plan = null; sil("ma_plan"); planKartiniGoster(); bolumAc("anasayfa"); mesaj("Menü silindi"); }
     else if (d.sktKaydet !== undefined) sktKaydet();
     else if (d.sktAdim) sktMiktarAdim(+d.sktAdim);
+    else if (d.sktSeviye) sktSeviyeSec(d.sktSeviye);
     else if (d.sktGun) { var tk = document.getElementById("sktTarih"); if (tk) { tk.value = isoGun(gunBasi(Date.now()) + (+d.sktGun) * GUN); var tn = document.getElementById("sktTarihNot"); if (tn) tn.textContent = "(bugünden " + b.textContent.replace("+", "") + " sonra)"; } }
     else if (d.sktYeniAc) sktYeniModu(true);
     else if (d.sktYeniVazgec) sktYeniModu(false);
@@ -5505,7 +5784,7 @@
     else if (d.unutHalaVar) unutulanHalaVar(d.unutHalaVar, d.tarif);
     else if (d.unutBitti) { sktBitti(d.unutBitti); }
     else if (d.tavsiyeYenile) { tavsiyeSayfa++; tavsiyeleriGoster(); }
-    else if (d.tavsiye) { listeyeEkle(d.tavsiye, d.tavsiye, "Tavsiye"); hepsiniKaydet(); eksikListesiniGoster(); tavsiyeleriGoster(); mesaj(d.tavsiye + " listene eklendi"); }
+    else if (d.tavsiye) { nihaiyeEkle(d.tavsiye, d.tavsiye, "Tavsiye"); alisverisiYenile(); mesaj(d.tavsiye + " alışveriş listene eklendi"); }
   });
 
   document.addEventListener("change", function (e) {
@@ -5522,7 +5801,7 @@
     if (e.target.dataset && e.target.dataset.alan) notDegisti(e);
     if (e.target.id === "tarifArama") { tarifSiniriniSifirla(); tarifleriGoster(); }
     if (e.target.id === "planSecArama") planSecListesi();
-    if (e.target.id === "hatirlatmaNotu") { hatirlatma.not = e.target.value; hepsiniKaydet(); }
+    if (e.target.id === "hatirlatmaNotu") { hatirlatma.not = e.target.value; yaziKaydi = true; hepsiniKaydet(); }
   });
   document.getElementById("uyeEposta").addEventListener("keydown", function (e) { if (e.key === "Enter") uyeOl(); });
   document.getElementById("baglantiEposta").addEventListener("keydown", function (e) { if (e.key === "Enter") baglantiGonder(); });
@@ -5531,9 +5810,18 @@
     document.getElementById("hizliGirisNotu").style.display = "inline";
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { uyelikKapat(); tarifPenceresiKapat(); } });
-  document.getElementById("listeyeElleKutu").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") listeyeElleEkle();
+  // Ürün penceresinde miktar yazılınca seviye düğmelerini güncelle
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "sktMiktar") return;
+    var c = document.getElementById("sktSeviyeler"); if (c) c.innerHTML = '<span>Ya da:</span>' + seviyeCipleri(e.target.value);
   });
+  // Not kutularında Enter = Ekle (Shift+Enter alt satıra geçer)
+  [["listeyeElleKutu", listeyeElleEkle], ["nihaiNot", nihaiNotuEkle], ["azNot", azNotuEkle]].forEach(function (k) {
+    document.getElementById(k[0]).addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); k[1](); }
+    });
+  });
+  document.getElementById("adetSiniri").addEventListener("keydown", function (e) { if (e.key === "Enter") nihaiyeGetir("adet"); });
 
   // =====================================================================
   //  BAŞLANGIÇ
