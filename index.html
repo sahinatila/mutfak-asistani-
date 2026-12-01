@@ -714,6 +714,11 @@
   .liste-dugmeleri .kisa { display: none; }
   [data-yinele]:disabled { opacity: .45; cursor: default; }
   .kucuk-arac { margin: 6px 0 2px; gap: 6px; }
+  /* Hareket geçmişi: başlık, arama ve "Tüm geçmişi sil" sabit; sadece liste kayar */
+  .perde > .pencere.gecmis-pencere { display: flex !important; flex-direction: column; max-height: 92vh !important; overflow: hidden !important; }
+  html.yazi-buyuk .perde > .pencere.gecmis-pencere { max-height: calc(88vh / var(--yz)) !important; }
+  .gecmis-pencere > * { flex: none; }
+  .gecmis-pencere .gecmis-kaydir { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 10px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .etiket-sil { border: none; background: rgba(0,0,0,.10); color: inherit; border-radius: 50%; width: 20px; height: 20px; margin-left: 6px;
     padding: 0; font-size: 11px; line-height: 20px; cursor: pointer; vertical-align: middle; opacity: .7; }
   .etiket-sil:hover { opacity: 1; background: rgba(231,76,60,.2); color: #e74c3c; }
@@ -2129,13 +2134,13 @@
 
   <!-- Hareket geçmişi -->
   <div class="perde" id="gecmisPerdesi">
-    <div class="pencere" style="max-width:520px;max-height:92vh;overflow:auto">
+    <div class="pencere gecmis-pencere" style="max-width:520px">
       <button class="kapat" onclick="perdeKapat('gecmisPerdesi')">×</button>
       <h3>🕘 Hareket geçmişi</h3>
       <p class="aciklama">Eklediğin ürünler, baktığın tarifler ve yaptığın değişiklikler, en yenisi en üstte.</p>
       <input type="search" id="gecmisArama" placeholder="Geçmişte ara (ör. yumurta)" style="margin-bottom:10px">
       <button class="btn kirmizi" style="width:100%" onclick="gecmisiTemizle()">🗑️ Tüm geçmişi sil</button>
-      <div id="gecmisIcerik"></div>
+      <div id="gecmisIcerik" class="gecmis-kaydir"></div>
     </div>
   </div>
 
@@ -4145,7 +4150,7 @@
       if (var_olan.kaynaklar.indexOf(kaynak) < 0) var_olan.kaynaklar.push(kaynak);
     } else {
       liste.push({ metin: metin, anahtar: anahtar, kaynaklar: [kaynak], alindi: false });
-      hareketEkle("🛒", metin + " alışveriş listesine eklendi");
+      hareketEkle("🧾", metin + " menüdeki eksiklerime eklendi");
     }
   }
 
@@ -5600,7 +5605,16 @@
   // =====================================================================
   //  10) GENEL: sekmeler, tema, tıklamalar
   // =====================================================================
+  // Açık sayfa adres çubuğunda "#alisveris" gibi tutulur: yenileyince aynı sayfada kalınır,
+  // telefonun geri tuşu da bir önceki sayfaya döner.
+  var hashtenAciliyor = false;
   function bolumAc(id) {
+    if (!hashtenAciliyor && document.getElementById(id)) {
+      var yeni = id === "anasayfa" ? location.pathname + location.search : "#" + id;
+      if ((location.hash || "#anasayfa") !== "#" + id) {
+        try { history.pushState({ bolum: id }, "", yeni); } catch (e) {}
+      }
+    }
     document.querySelectorAll(".bolum").forEach(function (b) { b.classList.toggle("aktif", b.id === id); });
     document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("aktif", b.dataset.bolum === id); });
     document.body.classList.toggle("sss-acik", id === "sss");
@@ -5933,6 +5947,17 @@
   kullaniciGoster();
   hepsiniKaydet();
   baglantiKontrolEt();
+  // Yenileyince / geri tuşunda adresteki sayfayı aç
+  function hashtenBolumAc() {
+    var id = (location.hash || "").slice(1);
+    var el = id && document.getElementById(id);
+    if (!id) id = "anasayfa";
+    else if (!el || !el.classList.contains("bolum")) return;
+    hashtenAciliyor = true;
+    try { bolumAc(id); } finally { hashtenAciliyor = false; }
+  }
+  window.addEventListener("popstate", hashtenBolumAc);
+  if (location.hash) hashtenBolumAc();
   acilisTamam = true;   // bundan sonraki kayıtlar kullanıcının kendi hareketidir
 
   </script>
