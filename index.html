@@ -712,6 +712,10 @@
   .liste-dugmeleri .ld-ikon { display: block; font-size: 15px; line-height: 1.2; margin-bottom: 2px; }
   .liste-dugmeleri .kisa { display: none; }
   .kucuk-arac { margin: 6px 0 2px; gap: 6px; }
+  .etiket-sil { border: none; background: rgba(0,0,0,.10); color: inherit; border-radius: 50%; width: 20px; height: 20px; margin-left: 6px;
+    padding: 0; font-size: 11px; line-height: 20px; cursor: pointer; vertical-align: middle; opacity: .7; }
+  .etiket-sil:hover { opacity: 1; background: rgba(231,76,60,.2); color: #e74c3c; }
+  body.koyu .etiket-sil { background: rgba(255,255,255,.12); }
   .kucuk-arac .btn, .dolap-not .arac [data-temizle], .dolap-not .arac [data-geri-al] { padding: 7px 11px; font-size: 13px; }
   [data-geri-al]:disabled { opacity: .45; cursor: default; }
   @media (max-width: 480px) { .liste-dugmeleri { gap: 3px; } .liste-dugmeleri .btn { font-size: 10.5px; padding: 8px 1px; border-radius: 10px; letter-spacing: -.2px; }
@@ -1538,10 +1542,10 @@
     </div>
     <div id="sktKartiUrunler"></div>
     <div id="yiyecekAlanlari"></div>
-    <h2 class="buyuk">Ekipmanlarım</h2>
-    <div id="ekipmanAlanlari"></div>
     <h2 class="buyuk">Temizlik Malzemeleri</h2>
     <div id="temizlikAlanlari"></div>
+    <h2 class="buyuk">Ekipmanlarım</h2>
+    <div id="ekipmanAlanlari"></div>
   </section>
 
   <!-- ===================== MENÜ PLANI ===================== -->
@@ -2449,6 +2453,20 @@
     window.scrollTo({ top: hedef.getBoundingClientRect().top + window.scrollY - ust, behavior: hareketAzMi() ? "auto" : "smooth" });
     if (tur === "yaz" && not) setTimeout(function () { not.focus({ preventScroll: true }); var n = not.value.length; not.setSelectionRange(n, n); }, 450);
   }
+  // Ürün etiketindeki ✕: o ürünü defterden siler (Geri al ile geri gelir)
+  function urunuSil(alanId, ad) {
+    var n = normalIsim(ad), silindi = false;
+    var kalan = notuAnla(notlar[alanId] || "").filter(function (x) {
+      if (!silindi && normalIsim(x.ad) === n) { silindi = true; return false; }
+      return true;
+    });
+    if (!silindi) return;
+    notlar[alanId] = kalan.map(function (x) { return x.ham.trim(); }).join(", ");
+    var kutu = document.getElementById("not-" + alanId); if (kutu) kutu.value = notlar[alanId];
+    hepsiniKaydet(); alaniGoster(alanId); urunDegisiklikleriniKaydet();
+    if (typeof sktKartlariniGoster === "function") sktKartlariniGoster();
+    mesaj("🗑️ " + basHarfBuyuk(ad) + " silindi. Yanlışlıkla olduysa ↩️ Geri al'a dokun.");
+  }
   // Temizle: bölümü boşaltır (Geri al ile geri getirilebilir)
   function bolumuTemizle(bolum) {
     if (bolum.indexOf("not:") === 0) {
@@ -3013,7 +3031,7 @@
         '<div class="arac">' +
           '<button class="btn yesil ses-basla" data-ses="' + a.id + '">🎤 Başla</button>' +
           '<button class="btn kirmizi ses-bitir" data-ses-bitir="' + a.id + '" disabled>⏹ Bitir</button>' +
-          '<button class="btn foto-ekle" data-foto="' + a.id + '" title="Fiş, fatura, irsaliye ya da herhangi bir listenin fotoğrafından ürün ekle">📷 Fotoğraftan ekle</button>' +
+          (ekipmanAlaniMi(a.id) ? '' : '<button class="btn foto-ekle" data-foto="' + a.id + '" title="Fiş, fatura, irsaliye ya da herhangi bir listenin fotoğrafından ürün ekle">📷 Fotoğraftan ekle</button>') +
           geriAlTemizleHtml("not:" + a.id) +
           '<span class="sayac" id="sayac-' + a.id + '"></span>' +
         '</div>' +
@@ -3095,7 +3113,8 @@
           var ekip = ekipmanAlaniMi(alanId) || temizlikAlaniMi(alanId), d = ekip ? null : sktDurumu(alanId, u);
           return '<span class="etiket ' + (u.az ? "az" : "notr") + (ekip ? '' : ' sktli') + '"' +
             (ekip ? '' : ' data-skt="' + esc(sktAnahtar(alanId, u.ad)) + '" title="Son kullanma tarihini gör"') + '>' + esc(basHarfBuyuk(u.ad)) +
-            (u.miktar ? ' <small>· ' + esc(u.miktar) + '</small>' : '') + (u.az ? ' ⚠️' : '') + (d ? sktRozeti(d) : '') + '</span>';
+            (u.miktar ? ' <small>· ' + esc(u.miktar) + '</small>' : '') + (u.az ? ' ⚠️' : '') + (d ? sktRozeti(d) : '') +
+            '<button type="button" class="etiket-sil" data-urun-sil="' + esc(alanId + "|" + u.ad) + '" title="Sil" aria-label="' + esc(basHarfBuyuk(u.ad)) + ' sil">✕</button></span>';
         }).join("") + '</div></div>';
     }).join("");
   }
@@ -5750,6 +5769,7 @@
     else if (d.eksikEkle !== undefined) tarifEksikleriniEkle(+d.eksikEkle);
     else if (d.menu !== undefined) menuDegistir(+d.menu);
     else if (d.getir) nihaiyeGetir(d.getir);
+    else if (d.urunSil) { e.stopPropagation(); var us = d.urunSil.split("|"); urunuSil(us[0], us.slice(1).join("|")); }
     else if (d.temizle) bolumuTemizle(d.temizle);
     else if (d.mansetGit) mansettenGit(d.mansetGit);
     else if (d.geriAl) geriAl(d.geriAl);
