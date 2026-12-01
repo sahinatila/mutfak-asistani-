@@ -698,6 +698,7 @@
   .not-satiri textarea { flex: 1; min-height: 46px; margin: 0; }
   .not-satiri .btn { align-self: stretch; }
   .liste-grup { padding: 4px 0; }
+  .liste-hepsi { border-bottom: 1px solid var(--cizgi); padding-bottom: 8px; margin-bottom: 2px; }
   .liste-grup + .liste-grup { border-top: 1px dashed var(--cizgi); }
   .liste-satir { display: flex; align-items: center; gap: 10px; padding: 7px 4px; }
   .liste-satir input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ana); cursor: pointer; }
@@ -711,15 +712,17 @@
   .liste-dugmeleri .btn { flex: 1 1 0; min-width: 0; padding: 8px 4px; font-size: 12.5px; line-height: 1.3; font-weight: 600; text-align: center; }
   .liste-dugmeleri .ld-ikon { display: block; font-size: 15px; line-height: 1.2; margin-bottom: 2px; }
   .liste-dugmeleri .kisa { display: none; }
+  [data-yinele]:disabled { opacity: .45; cursor: default; }
   .kucuk-arac { margin: 6px 0 2px; gap: 6px; }
   .etiket-sil { border: none; background: rgba(0,0,0,.10); color: inherit; border-radius: 50%; width: 20px; height: 20px; margin-left: 6px;
     padding: 0; font-size: 11px; line-height: 20px; cursor: pointer; vertical-align: middle; opacity: .7; }
   .etiket-sil:hover { opacity: 1; background: rgba(231,76,60,.2); color: #e74c3c; }
   body.koyu .etiket-sil { background: rgba(255,255,255,.12); }
-  .kucuk-arac .btn, .dolap-not .arac [data-temizle], .dolap-not .arac [data-geri-al] { padding: 7px 11px; font-size: 13px; }
+  .kucuk-arac .btn, .dolap-not .arac [data-temizle], .dolap-not .arac [data-geri-al], .dolap-not .arac [data-yinele] { padding: 7px 11px; font-size: 13px; }
   [data-geri-al]:disabled { opacity: .45; cursor: default; }
   @media (max-width: 480px) { .liste-dugmeleri { gap: 3px; } .liste-dugmeleri .btn { font-size: 10.5px; padding: 8px 1px; border-radius: 10px; letter-spacing: -.2px; }
-    .liste-dugmeleri .uzun { display: none; } .liste-dugmeleri .kisa { display: inline; } }
+    .liste-dugmeleri .uzun { display: none; } .liste-dugmeleri .kisa { display: inline; }
+    .liste-dugmeleri .btn.ld-kucuk { flex: 0 0 32px; } .liste-dugmeleri .ld-kucuk .ld-ikon { margin: 0; font-size: 16px; } }
   .az-cip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 11px; }
   .az-cip small { opacity: .75; }
   .az-cip button { border: none; background: rgba(0,0,0,.12); color: inherit; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; }
@@ -1662,10 +1665,11 @@
       <div class="liste-dugmeleri">
         <button class="btn yesil" onclick="alinanlariUrunlereEkle('nihai')"><span class="ld-ikon">✓</span><span class="uzun">Alınanları<br>ürünlerime ekle</span><span class="kisa">Alındı</span></button>
         <button class="btn ikincil" onclick="listeyiKopyala('nihai')"><span class="ld-ikon">📋</span>Kopyala</button>
-        <button class="btn ikincil" onclick="whatsappPaylas('nihai')"><span class="ld-ikon">💬</span><span class="uzun">WhatsApp'ta<br>paylaş</span><span class="kisa">WhatsApp</span></button>
+        <button class="btn ikincil" onclick="whatsappPaylas('nihai')"><span class="ld-ikon">💬</span><span class="uzun">WhatsApp'ta<br>paylaş</span><span class="kisa">Paylaş</span></button>
         <button class="btn ikincil" onclick="listeyiTarihleKaydet('nihai')"><span class="ld-ikon">📌</span><span class="uzun">Listeyi<br>tarihle kaydet</span><span class="kisa">Kaydet</span></button>
         <button class="btn ikincil" data-temizle="nihai"><span class="ld-ikon">🗑️</span>Temizle</button>
-        <button class="btn ikincil" data-geri-al="nihai" disabled><span class="ld-ikon">↩️</span>Geri al</button>
+        <button class="btn ikincil ld-kucuk" data-geri-al="nihai" disabled aria-label="Geri al"><span class="ld-ikon">↩️</span><span class="uzun">Geri al</span></button>
+        <button class="btn ikincil ld-kucuk" data-yinele="nihai" disabled aria-label="Yinele"><span class="ld-ikon">↪️</span><span class="uzun">Yinele</span></button>
       </div>
     </div>
 
@@ -1677,7 +1681,7 @@
         <textarea id="azNot" rows="2" placeholder="Azalanları yaz (ör. süt, yumurta, deterjan)"></textarea>
         <button class="btn" onclick="azNotuEkle()">Ekle</button>
       </div>
-      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="az">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="az" disabled>↩️ Geri al</button></div>
+      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="az">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="az" disabled>↩️ Geri al</button><button class="btn ikincil" data-yinele="az" disabled>↪️ Yinele</button></div>
       <div id="azOlanListesi"></div>
     </div>
 
@@ -1689,7 +1693,7 @@
         <textarea id="listeyeElleKutu" rows="2" placeholder="Kendin ekle (ör. 2 paket makarna)"></textarea>
         <button class="btn" onclick="listeyeElleEkle()">Ekle</button>
       </div>
-      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="liste">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="liste" disabled>↩️ Geri al</button></div>
+      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="liste">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="liste" disabled>↩️ Geri al</button><button class="btn ikincil" data-yinele="liste" disabled>↪️ Yinele</button></div>
       <div id="eksikListesi"></div>
     </div>
 
@@ -1698,7 +1702,7 @@
       <p class="aciklama">Alışverişe gideceğin günleri seç, alacaklarını not al. O gün gelince sana hatırlatırız.</p>
       <div class="gunler" id="gunSecimi"></div>
       <textarea id="hatirlatmaNotu" placeholder="Ör. cumartesi pazara gidince: maydanoz, limon, mevsim meyvesi, deterjan"></textarea>
-      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="hatirlatma">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="hatirlatma" disabled>↩️ Geri al</button></div>
+      <div class="arac kucuk-arac"><button class="btn ikincil" data-temizle="hatirlatma">🗑️ Temizle</button><button class="btn ikincil" data-geri-al="hatirlatma" disabled>↩️ Geri al</button><button class="btn ikincil" data-yinele="hatirlatma" disabled>↪️ Yinele</button></div>
     </div>
 
     <div class="kart">
@@ -2387,6 +2391,10 @@
   }
   var geriAlYigini = (function () { try { return JSON.parse(sessionStorage.getItem("ma_geri_al") || "[]"); } catch (e) { return []; } })();
   var sonParcalar = null, geriAliniyor = false, yaziKaydi = false;
+  var yineleYigini = (function () { try { return JSON.parse(sessionStorage.getItem("ma_yinele") || "[]"); } catch (e) { return []; } })();
+  function yigilariSakla() {
+    try { sessionStorage.setItem("ma_geri_al", JSON.stringify(geriAlYigini)); sessionStorage.setItem("ma_yinele", JSON.stringify(yineleYigini)); } catch (e) {}
+  }
   function geriAlKaydet() {
     var yeni = geriAlParcalari();
     if (!sonParcalar) { sonParcalar = yeni; return; }
@@ -2399,47 +2407,78 @@
         var son = geriAlYigini[geriAlYigini.length - 1];
         if (yaziKaydi && son && son.k === k && son.yazi && simdi - son.t < 2000) { son.t = simdi; return; }
         geriAlYigini.push({ k: k, v: eski, t: simdi, g: grup, yazi: yaziKaydi });
+        // Yeni bir değişiklik yapıldı: bu yerin "Yinele" geçmişi silinir (Ctrl+Y gibi)
+        yineleYigini = yineleYigini.filter(function (x) { return x.k !== k; });
       });
       if (geriAlYigini.length > 300) geriAlYigini.splice(0, geriAlYigini.length - 300);
-      try { sessionStorage.setItem("ma_geri_al", JSON.stringify(geriAlYigini)); } catch (e) {}
+      yigilariSakla();
     }
     sonParcalar = yeni; yaziKaydi = false;
     geriAlDugmeleriniGuncelle();
   }
   // Bir bölümün anahtarları: ör. "not:buzdolabi", "nihai", "az" (az işaretleri tüm yiyecek/temizlik defterlerinde)
   function bolumAnahtarlari(bolum) {
+    if (bolum === "*") return null;   // hepsi (Ctrl+Z / Ctrl+Y)
     if (bolum === "az") return AZ_ALANLARI.map(function (a) { return "not:" + a.id; });
     return [bolum];
   }
+  function anahtarUyar(ks, k) { return !ks || ks.indexOf(k) >= 0; }
   function geriAlinabilirMi(bolum) {
     var ks = bolumAnahtarlari(bolum);
-    return geriAlYigini.some(function (x) { return ks.indexOf(x.k) >= 0; });
+    return geriAlYigini.some(function (x) { return anahtarUyar(ks, x.k); });
+  }
+  function yinelenebilirMi(bolum) {
+    var ks = bolumAnahtarlari(bolum);
+    return yineleYigini.some(function (x) { return anahtarUyar(ks, x.k); });
   }
   function geriAlDugmeleriniGuncelle() {
     document.querySelectorAll("[data-geri-al]").forEach(function (d) { d.disabled = !geriAlinabilirMi(d.dataset.geriAl); });
+    document.querySelectorAll("[data-yinele]").forEach(function (d) { d.disabled = !yinelenebilirMi(d.dataset.yinele); });
   }
-  function geriAl(bolum) {
-    var ks = bolumAnahtarlari(bolum), i = geriAlYigini.length - 1;
-    while (i >= 0 && ks.indexOf(geriAlYigini[i].k) < 0) i--;
-    if (i < 0) { mesaj("Geri alınacak bir şey yok."); return; }
-    var g = geriAlYigini[i].g;
-    // Aynı anda olan değişiklikleri (ör. az işareti iki deftere birden) birlikte geri al
-    var adimlar = geriAlYigini.filter(function (x, j) { return x.g === g && ks.indexOf(x.k) >= 0 && j <= i; });
-    adimlar.forEach(function (x) {
-      if (x.k.indexOf("not:") === 0) notlar[x.k.slice(4)] = x.v;
-      else if (x.k === "liste") liste = JSON.parse(x.v);
-      else if (x.k === "nihai") nihai = JSON.parse(x.v);
-      else if (x.k === "hatirlatma") hatirlatma = JSON.parse(x.v);
-    });
-    geriAlYigini = geriAlYigini.filter(function (x) { return adimlar.indexOf(x) < 0; });
-    try { sessionStorage.setItem("ma_geri_al", JSON.stringify(geriAlYigini)); } catch (e) {}
+  // Bir parçayı (defter / liste) kayıtlı haline döndürür
+  function parcaUygula(k, v) {
+    if (k.indexOf("not:") === 0) notlar[k.slice(4)] = v;
+    else if (k === "liste") liste = JSON.parse(v);
+    else if (k === "nihai") nihai = JSON.parse(v);
+    else if (k === "hatirlatma") hatirlatma = JSON.parse(v);
+  }
+  function geriAlSonrasiYenile() {
     geriAliniyor = true;
     try {
       hepsiniKaydet(); alanlariDoldur(); urunDegisiklikleriniKaydet();
       if (typeof sktKartlariniGoster === "function") sktKartlariniGoster();
       eksikListesiniGoster(); hatirlatmaGoster(); tavsiyeleriGoster();
     } finally { geriAliniyor = false; }
-    geriAlDugmeleriniGuncelle();
+    yigilariSakla(); geriAlDugmeleriniGuncelle();
+  }
+  // Yinele: geri alınanı tekrar uygular
+  function yinele(bolum) {
+    var ks = bolumAnahtarlari(bolum), i = yineleYigini.length - 1;
+    while (i >= 0 && !anahtarUyar(ks, yineleYigini[i].k)) i--;
+    if (i < 0) { mesaj("Yinelenecek bir şey yok."); return; }
+    var g = yineleYigini[i].g, simdi = Date.now();
+    var adimlar = yineleYigini.filter(function (x, j) { return x.g === g && anahtarUyar(ks, x.k) && j <= i; });
+    adimlar.forEach(function (x) {
+      geriAlYigini.push({ k: x.k, v: sonParcalar[x.k] === undefined ? "" : sonParcalar[x.k], t: simdi, g: g, yazi: false });
+      parcaUygula(x.k, x.v);
+    });
+    yineleYigini = yineleYigini.filter(function (x) { return adimlar.indexOf(x) < 0; });
+    geriAlSonrasiYenile();
+    mesaj("↪️ Yinelendi");
+  }
+  function geriAl(bolum) {
+    var ks = bolumAnahtarlari(bolum), i = geriAlYigini.length - 1;
+    while (i >= 0 && !anahtarUyar(ks, geriAlYigini[i].k)) i--;
+    if (i < 0) { mesaj("Geri alınacak bir şey yok."); return; }
+    var g = geriAlYigini[i].g;
+    // Aynı anda olan değişiklikleri (ör. az işareti iki deftere birden) birlikte geri al
+    var adimlar = geriAlYigini.filter(function (x, j) { return x.g === g && anahtarUyar(ks, x.k) && j <= i; });
+    adimlar.forEach(function (x) {
+      yineleYigini.push({ k: x.k, v: sonParcalar[x.k] === undefined ? "" : sonParcalar[x.k], g: g });
+      parcaUygula(x.k, x.v);
+    });
+    geriAlYigini = geriAlYigini.filter(function (x) { return adimlar.indexOf(x) < 0; });
+    geriAlSonrasiYenile();
     mesaj("↩️ Geri alındı");
   }
   // "Form yok, dert yok" kartları: Buzdolabım'a kaydır; "yaz" ise not defterine imleci koy
@@ -2489,7 +2528,8 @@
   }
   function geriAlTemizleHtml(bolum) {
     return '<button class="btn ikincil" data-temizle="' + bolum + '">🗑️ Temizle</button>' +
-      '<button class="btn ikincil" data-geri-al="' + bolum + '"' + (geriAlinabilirMi(bolum) ? '' : ' disabled') + '>↩️ Geri al</button>';
+      '<button class="btn ikincil" data-geri-al="' + bolum + '"' + (geriAlinabilirMi(bolum) ? '' : ' disabled') + '>↩️ Geri al</button>' +
+      '<button class="btn ikincil" data-yinele="' + bolum + '"' + (yinelenebilirMi(bolum) ? '' : ' disabled') + '>↪️ Yinele</button>';
   }
 
   function hepsiniKaydet() {
@@ -4205,7 +4245,11 @@
     var menuMu = hangi === "menu";
     var nihaidekiler = menuMu ? nihai.filter(function (x) { return !x.alindi; }).map(function (x) { return isimBilgisi(x.anahtar); }) : [];
     var sirali = dizi.map(function (x, i) { return { x: x, i: i }; });
-    return reyonlaraAyir(sirali, function (o) { return o.x.anahtar || o.x.metin; }, false).map(function (g) {
+    var hepsiAlindi = dizi.every(function (x) { return x.alindi; });
+    var ust = menuMu ? '' : '<div class="liste-satir liste-hepsi"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer">' +
+      '<input type="checkbox" data-n-hepsi="1"' + (hepsiAlindi ? ' checked' : '') + '><span class="ls-ad"><b>Hepsini seç</b></span></label>' +
+      '<span class="aciklama" style="margin:0;font-size:12px">' + dizi.filter(function (x) { return x.alindi; }).length + ' / ' + dizi.length + '</span></div>';
+    return ust + reyonlaraAyir(sirali, function (o) { return o.x.anahtar || o.x.metin; }, false).map(function (g) {
       return '<div class="liste-grup">' + g.urunler.map(function (o) {
         var bilgi = isimBilgisi(o.x.anahtar || o.x.metin);
         var listede = menuMu && !o.x.alindi && nihaidekiler.some(function (l) { return eslesir(l, bilgi); });
@@ -5773,6 +5817,8 @@
     else if (d.temizle) bolumuTemizle(d.temizle);
     else if (d.mansetGit) mansettenGit(d.mansetGit);
     else if (d.geriAl) geriAl(d.geriAl);
+    else if (d.yinele) yinele(d.yinele);
+    else if (d.nHepsi) { nihai.forEach(function (x) { x.alindi = b.checked; }); hepsiniKaydet(); eksikListesiniGoster(); }
     else if (d.nAlindi !== undefined) { nihai[+d.nAlindi].alindi = b.checked; hepsiniKaydet(); eksikListesiniGoster(); }
     else if (d.nSil !== undefined) { nihai.splice(+d.nSil, 1); alisverisiYenile(); }
     else if (d.azKaldir) { var ak = d.azKaldir.split("|"); azdanCikar(ak[0], ak.slice(1).join("|")); }
@@ -5834,6 +5880,25 @@
   document.addEventListener("input", function (e) {
     if (e.target.id !== "sktMiktar") return;
     var c = document.getElementById("sktSeviyeler"); if (c) c.innerHTML = '<span>Ya da:</span>' + seviyeCipleri(e.target.value);
+  });
+  // Bilgisayarda Ctrl+Z = Geri al, Ctrl+Y (ya da Ctrl+Shift+Z) = Yinele.
+  // Bir yazı kutusunun içindeyken tarayıcının kendi geri alması çalışır, ona karışmayız.
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var t = e.target, yaziKutusu = t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable);
+    if (yaziKutusu) return;
+    var tus = (e.key || "").toLowerCase();
+    if (tus === "z" && !e.shiftKey) { e.preventDefault(); geriAl("*"); }
+    else if (tus === "y" || (tus === "z" && e.shiftKey)) { e.preventDefault(); yinele("*"); }
+    else if (tus === "a" && !e.shiftKey) {
+      // Ctrl+A: Alışveriş Listelerim açıksa listedeki hepsini seç (hepsi seçiliyse seçimi kaldır)
+      var alis = document.getElementById("alisveris");
+      if (!alis || !alis.classList.contains("aktif") || !nihai.length) return;
+      e.preventDefault();
+      var hepsi = nihai.every(function (x) { return x.alindi; });
+      nihai.forEach(function (x) { x.alindi = !hepsi; }); hepsiniKaydet(); eksikListesiniGoster();
+      mesaj(hepsi ? "Seçimler kaldırıldı" : "✓ Hepsi seçildi");
+    }
   });
   // Not kutularında Enter = Ekle (Shift+Enter alt satıra geçer)
   [["listeyeElleKutu", listeyeElleEkle], ["nihaiNot", nihaiNotuEkle], ["azNot", azNotuEkle]].forEach(function (k) {
