@@ -122,6 +122,23 @@
   .btn.kirmizi { background: var(--kirmizi); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn.dinliyor { background: var(--yesil); animation: nabiz 1s infinite; }
+  /* Fotoğraftan ekle (Premium) */
+  .btn.foto-ekle { background: var(--turuncu); }
+  .foto-kucuk { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .foto-kucuk div { position: relative; width: 74px; height: 98px; border-radius: 10px; overflow: hidden; border: 2px solid var(--cizgi); }
+  .foto-kucuk img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .foto-kucuk span { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 6px; }
+  .foto-kucuk button { position: absolute; right: 2px; top: 2px; border: none; background: rgba(0,0,0,.6); color: #fff; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; line-height: 1; }
+  .foto-satir { display: flex; gap: 6px; align-items: center; padding: 7px 0; border-top: 1px solid var(--cizgi); }
+  .foto-satir input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--yesil); flex-shrink: 0; }
+  .foto-satir input[type=text] { flex: 1; min-width: 0; padding: 7px 8px; font-size: 15px; }
+  .foto-satir select { width: auto; max-width: 40%; padding: 6px 4px; font-size: 13px; }
+  .foto-satir.soluk input[type=text] { opacity: .45; text-decoration: line-through; }
+  .foto-emin { color: var(--turuncu); font-size: 12px; }
+  .foto-liste { max-height: 48vh; overflow-y: auto; margin: 8px 0 12px; }
+  .foto-bekle { text-align: center; padding: 22px 0; font-size: 16px; }
+  .foto-bekle .doner { font-size: 40px; display: inline-block; animation: nabiz 1s infinite; }
+  .premium-madde { margin: 6px 0; font-size: 15px; line-height: 1.45; }
   @keyframes nabiz { 50% { opacity: .6; } }
 
   .etiket { display: inline-block; padding: 4px 10px; border-radius: 14px; font-size: 13px; margin: 3px 3px 3px 0; }
@@ -2057,6 +2074,30 @@
     </div>
   </div>
 
+  <!-- Fotoğraftan ekle: fiş, fatura, irsaliye, el yazısı ya da çıktı liste (Premium) -->
+  <input type="file" accept="image/*" id="fotoGirdi" hidden>
+  <div class="perde" id="fotoPerdesi">
+    <div class="pencere">
+      <button class="kapat" onclick="fotoKapat()">×</button>
+      <h3>📷 Fotoğraftan ekle</h3>
+      <div id="fotoIcerik"></div>
+    </div>
+  </div>
+  <!-- Premium tanıtımı -->
+  <div class="perde" id="premiumPerdesi">
+    <div class="pencere">
+      <button class="kapat" onclick="perdeKapat('premiumPerdesi')">×</button>
+      <h3>⭐ Premium'a özel</h3>
+      <p class="aciklama" style="font-size:15px;line-height:1.5"><b>Fotoğraftan ekle</b> Premium üyelerimize özel. Market fişinin, faturanın, irsaliyenin ya da kağıda yazdığın listenin fotoğrafını çek, ürünler tek tek okunup dolabına eklensin.</p>
+      <p class="premium-madde">📷 Ayda 30 liste okuma (günde ortalama 1)</p>
+      <p class="premium-madde">🧾 Uzun fişler 3 parça halinde çekilebilir</p>
+      <p class="premium-madde">🔒 Fotoğrafın hiçbir yerde saklanmaz</p>
+      <p class="premium-madde">🎤 Sesle ekleme ise herkese ücretsiz, hep öyle kalacak</p>
+      <p class="aciklama" style="font-size:14px;margin-top:12px">Premium üyelik çok yakında uygulama mağazasından alınabilecek.</p>
+      <button class="btn" style="width:100%;padding:12px;font-size:16px" onclick="perdeKapat('premiumPerdesi')">Tamam</button>
+    </div>
+  </div>
+
   <!-- Üyelik penceresi -->
   <div class="perde" id="uyelikPerdesi">
     <div class="pencere">
@@ -2750,6 +2791,7 @@
         '<div class="arac">' +
           '<button class="btn yesil ses-basla" data-ses="' + a.id + '">🎤 Başla</button>' +
           '<button class="btn kirmizi ses-bitir" data-ses-bitir="' + a.id + '" disabled>⏹ Bitir</button>' +
+          '<button class="btn foto-ekle" data-foto="' + a.id + '" title="Fiş, fatura, irsaliye ya da herhangi bir listenin fotoğrafından ürün ekle">📷 Fotoğraftan ekle</button>' +
           '<span class="sayac" id="sayac-' + a.id + '"></span>' +
         '</div>' +
       '</div>' +
@@ -3031,6 +3073,170 @@
     try { tanima.start(); }
     catch (h) { aktifDinleme = null; dinlenenAlan = null; sesDugmeleriniGuncelle(); mesaj("Mikrofon açılamadı, tekrar dene."); }
   }
+
+  // =====================================================================
+  //  FOTOĞRAFTAN EKLE (Premium): fiş, fatura, irsaliye, el yazısı ya da
+  //  çıktı liste... Fotoğraf sunucuya gider, yapay zekâ ürünleri okur,
+  //  kullanıcı onaylayınca deftere eklenir. Fotoğraf hiçbir yerde saklanmaz.
+  //  Uzun fişler için bir taramada en fazla 3 fotoğraf; hepsi 1 hak sayılır.
+  // =====================================================================
+  var FOTO_AYLIK_HAK = 30, FOTO_EN_FAZLA = 3;
+  // Premium bilgisi: mağaza aboneliği kurulunca satın alma bunu açacak.
+  // Şimdilik deneme için adres sonuna ?premium=test yazınca açılır, ?premium=kapat ile kapanır.
+  (function premiumDenemeAyari() {
+    var m = /[?&]premium=(test|kapat)/.exec(location.search);
+    if (m) { yaz("ma_premium", m[1] === "test"); history.replaceState(null, "", location.pathname + location.hash); }
+  })();
+  function premiumMu() { return !!oku("ma_premium", false); }
+  function fotoBuAy() { return new Date().toISOString().slice(0, 7); }
+  function fotoKalanHak() {
+    var s = oku("ma_foto_sayac", {});
+    return FOTO_AYLIK_HAK - (s.ay === fotoBuAy() ? s.n || 0 : 0);
+  }
+  function fotoHakDus() {
+    var s = oku("ma_foto_sayac", {}), ay = fotoBuAy();
+    yaz("ma_foto_sayac", { ay: ay, n: (s.ay === ay ? s.n || 0 : 0) + 1 });
+  }
+  var foto = { alan: null, resimler: [], urunler: [], belge: "", atlanan: [], okunuyor: false };
+
+  function fotoBaslat(alanId) {
+    if (!premiumMu()) { document.getElementById("premiumPerdesi").classList.add("acik"); return; }
+    if (fotoKalanHak() <= 0) { mesaj("Bu ayki 30 fotoğraf hakkın doldu. Ay başında yenilenir. Sesle ya da yazarak eklemeye devam edebilirsin 🙂"); return; }
+    foto = { alan: alanId, resimler: [], urunler: [], belge: "", atlanan: [], okunuyor: false };
+    fotoGoster();
+    document.getElementById("fotoPerdesi").classList.add("acik");
+    fotoSec();
+  }
+  function fotoSec() {
+    if (foto.resimler.length >= FOTO_EN_FAZLA) return;
+    var g = document.getElementById("fotoGirdi");
+    g.value = ""; g.click();
+  }
+  function fotoKapat() {
+    if (foto.okunuyor) return;
+    foto.resimler = []; // fotoğraflar telefonda da tutulmaz
+    perdeKapat("fotoPerdesi");
+  }
+  // Fotoğrafı küçültüp sıkıştırır (uzun kenar en fazla 2000 piksel): hızlı gider, yazılar okunur kalır
+  function fotoKucult(dosya, bitti) {
+    var url = URL.createObjectURL(dosya), img = new Image();
+    img.onload = function () {
+      var en = img.naturalWidth, boy = img.naturalHeight, k = Math.min(1, 2000 / Math.max(en, boy));
+      var c = document.createElement("canvas");
+      c.width = Math.round(en * k); c.height = Math.round(boy * k);
+      var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      bitti(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); bitti(null); };
+    img.src = url;
+  }
+  document.getElementById("fotoGirdi").addEventListener("change", function (e) {
+    var dosya = e.target.files && e.target.files[0];
+    if (!dosya) return;
+    fotoKucult(dosya, function (veri) {
+      if (!veri) { mesaj("Bu fotoğraf açılamadı, başka bir fotoğraf dene."); return; }
+      foto.resimler.push(veri);
+      fotoGoster();
+    });
+  });
+  function fotoSil(i) { foto.resimler.splice(i, 1); fotoGoster(); }
+
+  var FOTO_YERLER = [
+    { id: "buzdolabi", ad: "🧊 Buzdolabı" }, { id: "dondurucu", ad: "❄️ Dondurucu" }, { id: "kiler", ad: "🥫 Kiler" },
+    { id: "pisirme", ad: "🔥 Pişirme" }, { id: "karistirma", ad: "🥄 Karıştırma" }, { id: "temizlik", ad: "🧽 Temizlik" }
+  ];
+  function fotoGoster() {
+    var k = document.getElementById("fotoIcerik"), h = "";
+    if (foto.okunuyor) {
+      h = '<div class="foto-bekle"><span class="doner">🧾</span><br><b>Liste okunuyor...</b><br><small class="aciklama">' +
+        (foto.resimler.length > 1 ? foto.resimler.length + " fotoğraf birleştiriliyor, " : "") + 'birkaç saniye sürebilir.</small></div>';
+    } else if (foto.urunler.length) {
+      var secili = foto.urunler.filter(function (u) { return u.sec; }).length;
+      h = '<p class="aciklama" style="margin:0">' + (foto.belge ? esc(basHarfBuyuk(foto.belge)) + ' · ' : '') +
+        foto.urunler.length + ' ürün okundu. Yanlış olanı düzelt, istemediğinin işaretini kaldır, nereye konacağını seç.</p>' +
+        '<div class="foto-liste">' + foto.urunler.map(function (u, i) {
+          return '<div class="foto-satir' + (u.sec ? '' : ' soluk') + '">' +
+            '<input type="checkbox" ' + (u.sec ? 'checked ' : '') + 'onchange="fotoUrunSec(' + i + ',this.checked)" aria-label="Ekle">' +
+            '<input type="text" value="' + esc(u.metin) + '" oninput="fotoUrunYaz(' + i + ',this.value)">' +
+            '<select onchange="fotoUrunYer(' + i + ',this.value)">' + FOTO_YERLER.map(function (y) {
+              return '<option value="' + y.id + '"' + (y.id === u.yer ? ' selected' : '') + '>' + y.ad + '</option>';
+            }).join("") + '</select>' +
+            (u.emin ? '' : '<span class="foto-emin" title="Tam okunamadı, kontrol et">❓</span>') +
+          '</div>';
+        }).join("") + '</div>' +
+        (foto.atlanan.length ? '<p class="aciklama" style="font-size:13px">Mutfakla ilgisi olmadığı için almadık: ' + esc(foto.atlanan.join(", ")) + '</p>' : '') +
+        '<button class="btn yesil" style="width:100%;padding:12px;font-size:16px" onclick="fotoEkle()"' + (secili ? '' : ' disabled') + '>✅ ' + secili + ' ürünü ekle</button>' +
+        '<button class="btn ikincil" style="width:100%;padding:10px;margin-top:8px" onclick="fotoKapat()">Vazgeç</button>';
+    } else {
+      var n = foto.resimler.length;
+      h = '<p class="aciklama" style="font-size:14px;line-height:1.5;margin-top:0">Market fişi, fatura, irsaliye, kağıda yazılmış ya da çıktısı alınmış liste... Hangisi olursa olsun fotoğrafını çek, ürünleri biz okuyalım. ' +
+        '<b>Fiş uzunsa</b> yukarıdan aşağı en fazla 3 parça halinde çek, biz birleştiririz.</p>' +
+        (n ? '<div class="foto-kucuk">' + foto.resimler.map(function (r, i) {
+          return '<div><img src="' + r + '" alt=""><span>' + (i + 1) + '</span><button onclick="fotoSil(' + i + ')" aria-label="Sil">×</button></div>';
+        }).join("") + '</div>' : '') +
+        (n < FOTO_EN_FAZLA ? '<button class="btn ' + (n ? 'ikincil' : '') + '" style="width:100%;padding:12px;font-size:16px;margin-bottom:8px" onclick="fotoSec()">' +
+          (n ? '➕ Devamını çek (' + (n + 1) + '. parça)' : '📷 Fotoğraf çek ya da seç') + '</button>' : '') +
+        (n ? '<button class="btn yesil" style="width:100%;padding:12px;font-size:16px" onclick="fotoOku()">🔍 Listeyi oku</button>' : '') +
+        '<p class="aciklama" style="font-size:12px;margin:10px 0 0">🔒 Fotoğraf sadece okunmak için gönderilir, hiçbir yerde saklanmaz. Bu ay kalan hakkın: ' + fotoKalanHak() + '/' + FOTO_AYLIK_HAK + '</p>';
+    }
+    k.innerHTML = h;
+  }
+  function fotoUrunSec(i, v) { foto.urunler[i].sec = v; fotoGoster(); }
+  function fotoUrunYaz(i, v) { foto.urunler[i].metin = v; }
+  function fotoUrunYer(i, v) { foto.urunler[i].yer = v; }
+
+  function fotoOku() {
+    if (!foto.resimler.length || foto.okunuyor) return;
+    if (!navigator.onLine) { mesaj("Fotoğraftan okumak için internet gerekiyor."); return; }
+    foto.okunuyor = true; fotoGoster();
+    fetch(MEKTUP_SUNUCU + "/liste-oku", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ alan: foto.alan, resimler: foto.resimler.map(function (r) { return { resim: r, tur: "image/jpeg" }; }) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .catch(function () { return { ok: false, j: {} }; })
+      .then(function (s) {
+        foto.okunuyor = false;
+        if (!s.ok) {
+          fotoGoster();
+          mesaj(s.j.hata === "cok_fazla_istek" ? "Çok sık denedin, bir dakika sonra tekrar dene." : "Liste okunamadı. İnternetini kontrol edip tekrar dener misin?");
+          return;
+        }
+        var urunler = (s.j.urunler || []).filter(function (u) { return u && u.ad; });
+        if (!urunler.length) { fotoGoster(); mesaj("Bu fotoğrafta ürün bulamadım. Daha yakından ve net çekip tekrar dene."); return; }
+        fotoHakDus(); // hak sadece başarılı okumada düşer
+        foto.resimler = []; // okundu, artık tutmuyoruz
+        foto.belge = s.j.belge || "";
+        foto.atlanan = s.j.atlananlar || [];
+        foto.urunler = urunler.map(function (u) {
+          var yer = FOTO_YERLER.some(function (y) { return y.id === u.yer; }) ? u.yer : foto.alan;
+          return { metin: (u.miktar ? u.miktar + " " : "") + u.ad, yer: yer, sec: true, emin: !u.emin_degil };
+        });
+        fotoGoster();
+      });
+  }
+
+  function fotoEkle() {
+    var eklenen = 0, alanlar = {};
+    foto.urunler.forEach(function (u) {
+      var m = (u.metin || "").replace(/,/g, " ").replace(/\s+/g, " ").trim();
+      if (!u.sec || !m) return;
+      notaEkle(u.yer, m); alanlar[u.yer] = (alanlar[u.yer] || 0) + 1; eklenen++;
+    });
+    if (!eklenen) return;
+    Object.keys(alanlar).forEach(function (a) {
+      var kutu = document.getElementById("not-" + a); if (kutu) kutu.value = notlar[a];
+    });
+    hepsiniKaydet();
+    Object.keys(alanlar).forEach(function (a) { alaniGoster(a); notuDuzenle(a); });
+    urunDegisiklikleriniKaydet();
+    foto.urunler = [];
+    perdeKapat("fotoPerdesi");
+    mesaj("📷 " + eklenen + " ürün eklendi: " + Object.keys(alanlar).map(function (a) { return ALAN_ADLARI[a] + " (" + alanlar[a] + ")"; }).join(", "));
+  }
+
 
   // Evdeki tüm yiyecekler (üç not defterinden)
   function evdekiYiyecekler() {
@@ -5219,6 +5425,7 @@
     else if (d.bolum) bolumAc(d.bolum);
     else if (d.sesBitir) sesiBitir();
     else if (d.ses) sesleEkle(d.ses, b);
+    else if (d.foto) fotoBaslat(d.foto);
     else if (b.id === "dahaFazlaTarif") { tarifSiniri += TARIF_SAYFA; tarifleriGoster(); }
     else if (d.diyet) { tarifSiniriniSifirla(); seciliDiyet = seciliDiyet === d.diyet ? null : d.diyet; kategoriFiltresiniCiz(); tarifleriGoster(); }
     else if (d.kategori) { tarifSiniriniSifirla(); seciliKategori = d.kategori; seciliKoleksiyon = null; kategoriFiltresiniCiz(); tarifleriGoster(); }
