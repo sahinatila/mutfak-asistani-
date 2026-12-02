@@ -3466,11 +3466,12 @@
     foto = { alan: alanId, resimler: [], urunler: [], belge: "", atlanan: [], okunuyor: false };
     fotoGoster();
     document.getElementById("fotoPerdesi").classList.add("acik");
-    fotoSec();
   }
-  function fotoSec() {
+  // kamera=true: doğrudan kamerayı açar; false: galeriden seçtirir
+  function fotoSec(kamera) {
     if (foto.resimler.length >= FOTO_EN_FAZLA) return;
     var g = document.getElementById("fotoGirdi");
+    if (kamera) g.setAttribute("capture", "environment"); else g.removeAttribute("capture");
     g.value = ""; g.click();
   }
   function fotoKapat() {
@@ -3537,8 +3538,11 @@
         (n ? '<div class="foto-kucuk">' + foto.resimler.map(function (r, i) {
           return '<div><img src="' + r + '" alt=""><span>' + (i + 1) + '</span><button onclick="fotoSil(' + i + ')" aria-label="Sil">×</button></div>';
         }).join("") + '</div>' : '') +
-        (n < FOTO_EN_FAZLA ? '<button class="btn ' + (n ? 'ikincil' : '') + '" style="width:100%;padding:12px;font-size:16px;margin-bottom:8px" onclick="fotoSec()">' +
-          (n ? '➕ Devamını çek (' + (n + 1) + '. parça)' : '📷 Fotoğraf çek ya da seç') + '</button>' : '') +
+        (n < FOTO_EN_FAZLA ? (n ? '<p class="aciklama" style="font-size:13px;margin:0 0 6px;text-align:center">➕ Devamını ekle (' + (n + 1) + '. parça)</p>' : '') +
+          '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+          '<button class="btn ' + (n ? 'ikincil' : '') + '" style="flex:1;padding:12px 6px;font-size:16px" onclick="fotoSec(true)">📷 Fotoğraf çek</button>' +
+          '<button class="btn ikincil" style="flex:1;padding:12px 6px;font-size:16px" onclick="fotoSec(false)">🖼️ Galeriden seç</button>' +
+          '</div>' : '') +
         (n ? '<button class="btn yesil" style="width:100%;padding:12px;font-size:16px" onclick="fotoOku()">🔍 Listeyi oku</button>' : '') +
         '<p class="aciklama" style="font-size:12px;margin:10px 0 0">🔒 Fotoğraf sadece okunmak için gönderilir, hiçbir yerde saklanmaz. Bu ay kalan hakkın: ' + fotoKalanHak() + '/' + FOTO_AYLIK_HAK + '</p>';
     }
